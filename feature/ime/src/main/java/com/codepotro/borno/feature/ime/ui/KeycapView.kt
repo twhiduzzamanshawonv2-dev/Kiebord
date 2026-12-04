@@ -172,12 +172,13 @@ fun KeycapView(
     val bgBrush = keyVisual.backgroundBrush
 
     // Chaos Mode: random color + random rotation per key (space bar stays normal)
-    val chaosActive = ChaosMode.enabled && ChaosMode.appliesTo(key)
+    val chaosConfig = ChaosMode.config
+    val chaosActive = chaosConfig.enabled && ChaosMode.appliesTo(key)
     val chaosBackground = if (activeBackground.alpha > 0.3f) activeBackground else colorScheme.containerBackground
-    val chaosColor = remember(chaosActive, key, rowIndex, keyIndex, keyVisual.foregroundColor, chaosBackground) {
+    val chaosColor = remember(chaosConfig, chaosActive, key, rowIndex, keyIndex, keyVisual.foregroundColor, chaosBackground) {
         if (chaosActive) ChaosMode.color(key, rowIndex, keyIndex, keyVisual.foregroundColor, chaosBackground) else null
     }
-    val chaosBadgeColor = remember(chaosActive, key, rowIndex, keyIndex, keyVisual.foregroundColor, chaosBackground) {
+    val chaosBadgeColor = remember(chaosConfig, chaosActive, key, rowIndex, keyIndex, keyVisual.foregroundColor, chaosBackground) {
         if (chaosActive) ChaosMode.color(key, rowIndex, keyIndex, keyVisual.foregroundColor, chaosBackground, salt = 99) else null
     }
     val chaosRotation = Modifier.then(

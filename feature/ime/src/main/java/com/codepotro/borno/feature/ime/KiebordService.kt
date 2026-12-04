@@ -519,7 +519,7 @@ class KiebordService : InputMethodService() {
                 )
                 (transliterationManager as? GenericTransliterationManager)?.isAutoCorrectEnabled = prefs.phoneticAutoCorrect
                 val isDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-                colorScheme = com.codepotro.borno.theme.ThemeRepository.getInstance(this@KiebordService).getColorScheme(prefs.theme, this@KiebordService, isDark = isDark)
+                colorScheme = com.codepotro.borno.feature.ime.ui.ChaosMode.applyBackground(com.codepotro.borno.theme.ThemeRepository.getInstance(this@KiebordService).getColorScheme(prefs.theme, this@KiebordService, isDark = isDark), prefs)
                 syncNavigationBarAppearance()
                 val availableMeta = layoutRepo.getAvailableLayouts().map { it.id }.toSet()
                 val enabledIds = prefs.enabledLayoutIds.toList().filter { id ->
@@ -562,7 +562,7 @@ class KiebordService : InputMethodService() {
         }
         if (KiebordPreferences.isAdaptiveTheme(preferencesState.theme)) {
             val isDark = (newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-            colorScheme = com.codepotro.borno.theme.ThemeRepository.getInstance(this).getColorScheme(preferencesState.theme, this, isDark = isDark)
+            colorScheme = com.codepotro.borno.feature.ime.ui.ChaosMode.applyBackground(com.codepotro.borno.theme.ThemeRepository.getInstance(this).getColorScheme(preferencesState.theme, this, isDark = isDark), preferencesState)
         }
         syncNavigationBarAppearance()
     }
@@ -738,9 +738,9 @@ class KiebordService : InputMethodService() {
                 layoutRepo.getAvailableLayouts().map { it.id }.toSet()
             }
 
-            val chaosModeEnabled = preferencesState.chaosMode
+            val chaosConfig = com.codepotro.borno.feature.ime.ui.ChaosConfig.from(preferencesState)
             androidx.compose.runtime.SideEffect {
-                com.codepotro.borno.feature.ime.ui.ChaosMode.enabled = chaosModeEnabled
+                com.codepotro.borno.feature.ime.ui.ChaosMode.config = chaosConfig
             }
 
             KiebordTheme(colorScheme = colorScheme) {
@@ -1149,7 +1149,7 @@ class KiebordService : InputMethodService() {
         }
         if (KiebordPreferences.isAdaptiveTheme(preferencesState.theme)) {
             val isDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-            colorScheme = com.codepotro.borno.theme.ThemeRepository.getInstance(this).getColorScheme(preferencesState.theme, this, isDark = isDark)
+            colorScheme = com.codepotro.borno.feature.ime.ui.ChaosMode.applyBackground(com.codepotro.borno.theme.ThemeRepository.getInstance(this).getColorScheme(preferencesState.theme, this, isDark = isDark), preferencesState)
         }
         syncNavigationBarAppearance()
         val isPass = InputModeResolver.isPasswordField(info)

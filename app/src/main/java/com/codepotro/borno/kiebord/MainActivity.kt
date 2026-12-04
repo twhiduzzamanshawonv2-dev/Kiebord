@@ -119,6 +119,11 @@ class MainActivity : ComponentActivity() {
                 initial = preferencesRepo.getInitialPreferences()
             )
 
+            val chaosConfig = com.codepotro.borno.feature.ime.ui.ChaosConfig.from(preferences)
+            androidx.compose.runtime.SideEffect {
+                com.codepotro.borno.feature.ime.ui.ChaosMode.config = chaosConfig
+            }
+
             val isDark = isSystemInDarkTheme()
             val settingsColors = if (isDark) DarkSettingsColors else LightSettingsColors
 
@@ -633,8 +638,8 @@ fun KiebordSettingsApp(
                             onUpdateShowKeyPopups = { enabled ->
                                 scope.launch { preferencesRepo.updateShowKeyPopups(enabled) }
                             },
-                            onUpdateChaosMode = { enabled ->
-                                scope.launch { preferencesRepo.updateChaosMode(enabled) }
+                            onOpenChaosMode = {
+                                navigateTo(SettingsScreen.ChaosMode)
                             },
                             onUpdateShowSecondaryKeys = { enabled ->
                                 scope.launch { preferencesRepo.updateShowSecondaryKeys(enabled) }
@@ -680,6 +685,44 @@ fun KiebordSettingsApp(
                             },
                             onUpdateHardwareDoubleSpacePeriod = { enabled ->
                                 scope.launch { preferencesRepo.updateHardwareDoubleSpacePeriod(enabled) }
+                            },
+                            onBack = navigateBack
+                        )
+                    }
+
+                    is SettingsScreen.ChaosMode -> {
+                        com.codepotro.borno.kiebord.ui.settings.ChaosModeScreen(
+                            preferences = preferences,
+                            onUpdateEnabled = { enabled ->
+                                scope.launch { preferencesRepo.updateChaosMode(enabled) }
+                            },
+                            onUpdateMaxRotation = { degrees ->
+                                scope.launch { preferencesRepo.updateChaosMaxRotation(degrees) }
+                            },
+                            onUpdatePalette = { paletteId ->
+                                scope.launch { preferencesRepo.updateChaosPalette(paletteId) }
+                            },
+                            onUpdateBackground = { background ->
+                                scope.launch { preferencesRepo.updateChaosBackground(background) }
+                            },
+                            onShuffle = {
+                                scope.launch { preferencesRepo.shuffleChaos() }
+                            },
+                            onOpenKeyColors = {
+                                navigateTo(SettingsScreen.ChaosKeyColors)
+                            },
+                            onBack = navigateBack
+                        )
+                    }
+
+                    is SettingsScreen.ChaosKeyColors -> {
+                        com.codepotro.borno.kiebord.ui.settings.ChaosKeyColorsScreen(
+                            preferences = preferences,
+                            onSetKeyColor = { keyId, color ->
+                                scope.launch { preferencesRepo.updateChaosKeyColor(keyId, color) }
+                            },
+                            onClearAll = {
+                                scope.launch { preferencesRepo.clearChaosKeyColors() }
                             },
                             onBack = navigateBack
                         )

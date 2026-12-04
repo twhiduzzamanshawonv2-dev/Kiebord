@@ -43,6 +43,11 @@ class KiebordPreferencesRepository private constructor(private val context: Cont
         val SHOW_KEY_BORDERS = booleanPreferencesKey("pref_show_key_borders")
         val SHOW_KEY_SHADOWS = booleanPreferencesKey("pref_show_key_shadows")
         val CHAOS_MODE = booleanPreferencesKey("pref_chaos_mode")
+        val CHAOS_MAX_ROTATION = intPreferencesKey("pref_chaos_max_rotation")
+        val CHAOS_PALETTE = stringPreferencesKey("pref_chaos_palette")
+        val CHAOS_BACKGROUND = stringPreferencesKey("pref_chaos_background")
+        val CHAOS_KEY_COLORS = stringPreferencesKey("pref_chaos_key_colors")
+        val CHAOS_SEED = intPreferencesKey("pref_chaos_seed")
         val SHOW_KEY_POPUPS = booleanPreferencesKey("pref_show_key_popups")
         val SHOW_SECONDARY_KEYS = booleanPreferencesKey("pref_show_secondary_keys")
         val SHOW_GLOBE_KEY = booleanPreferencesKey("pref_show_globe_key")
@@ -140,6 +145,11 @@ class KiebordPreferencesRepository private constructor(private val context: Cont
                 showKeyBorders = prefs[PreferencesKeys.SHOW_KEY_BORDERS] ?: true,
                 showKeyShadows = prefs[PreferencesKeys.SHOW_KEY_SHADOWS] ?: true,
                 chaosMode = prefs[PreferencesKeys.CHAOS_MODE] ?: false,
+                chaosMaxRotation = prefs[PreferencesKeys.CHAOS_MAX_ROTATION] ?: 35,
+                chaosPalette = prefs[PreferencesKeys.CHAOS_PALETTE] ?: KiebordPreferences.CHAOS_PALETTE_CLASSIC,
+                chaosBackground = prefs[PreferencesKeys.CHAOS_BACKGROUND] ?: KiebordPreferences.CHAOS_BG_THEME,
+                chaosKeyColors = decodeChaosKeyColors(prefs[PreferencesKeys.CHAOS_KEY_COLORS]),
+                chaosSeed = prefs[PreferencesKeys.CHAOS_SEED] ?: 0,
                 showKeyPopups = prefs[PreferencesKeys.SHOW_KEY_POPUPS] ?: true,
                 showSecondaryKeys = prefs[PreferencesKeys.SHOW_SECONDARY_KEYS] ?: true,
                 showGlobeKey = prefs[PreferencesKeys.SHOW_GLOBE_KEY] ?: true,
@@ -313,6 +323,57 @@ class KiebordPreferencesRepository private constructor(private val context: Cont
 
     suspend fun updateChaosMode(enabled: Boolean) {
         context.kiebordDataStore.edit { it[PreferencesKeys.CHAOS_MODE] = enabled }
+    }
+
+    suspend fun updateChaosMaxRotation(degrees: Int) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.CHAOS_MAX_ROTATION] = degrees.coerceIn(0, 90) }
+    }
+
+    suspend fun updateChaosPalette(paletteId: String) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.CHAOS_PALETTE] = paletteId }
+    }
+
+    suspend fun updateChaosBackground(background: String) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.CHAOS_BACKGROUND] = background }
+    }
+
+    /** Sets one key's color, or clears it (back to random) when [color] is null. */
+    suspend fun updateChaosKeyColor(keyId: String, color: Int?) {
+        context.kiebordDataStore.edit { prefs ->
+            val current = decodeChaosKeyColors(prefs[PreferencesKeys.CHAOS_KEY_COLORS]).toMutableMap()
+            if (color == null) current.remove(keyId) else current[keyId] = color
+            prefs[PreferencesKeys.CHAOS_KEY_COLORS] = encodeChaosKeyColors(current)
+        }
+    }
+
+    suspend fun clearChaosKeyColors() {
+        context.kiebordDataStore.edit { it.remove(PreferencesKeys.CHAOS_KEY_COLORS) }
+    }
+
+    suspend fun shuffleChaos() {
+        context.kiebordDataStore.edit { it[PreferencesKeys.CHAOS_SEED] = kotlin.random.Random.nextInt() }
+    }
+
+    private fun encodeChaosKeyColors(map: Map<String, Int>): String =
+        map.entries.joinToString(";") { (id, color) ->
+            java.net.URLEncoder.encode(id, "UTF-8") + "=" + Integer.toHexString(color)
+        }
+
+    private fun decodeChaosKeyColors(raw: String?): Map<String, Int> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        val result = LinkedHashMap<String, Int>()
+        for (entry in raw.split(";")) {
+            val idx = entry.lastIndexOf('=')
+            if (idx <= 0) continue
+            try {
+                val id = java.net.URLDecoder.decode(entry.substring(0, idx), "UTF-8")
+                val color = java.lang.Long.parseLong(entry.substring(idx + 1), 16).toInt()
+                result[id] = color
+            } catch (_: Exception) {
+                // skip malformed entry
+            }
+        }
+        return result
     }
 
     suspend fun updateShowKeyPopups(enabled: Boolean) {

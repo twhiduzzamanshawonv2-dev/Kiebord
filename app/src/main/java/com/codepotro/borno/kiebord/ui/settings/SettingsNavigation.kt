@@ -10,6 +10,8 @@ sealed class SettingsScreen {
     data object KeyboardLayouts : SettingsScreen()
     data object LanguageExtensions : SettingsScreen()
     data object Preferences : SettingsScreen()
+    data object ChaosMode : SettingsScreen()
+    data object ChaosKeyColors : SettingsScreen()
     data object SmartGestures : SettingsScreen()
     data object CorrectionsSuggestions : SettingsScreen()
     data object PersonalDictionary : SettingsScreen()

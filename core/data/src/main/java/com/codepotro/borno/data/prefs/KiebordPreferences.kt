@@ -16,6 +16,11 @@ data class KiebordPreferences(
     val showKeyBorders: Boolean = true,
     val showKeyShadows: Boolean = true,
     val chaosMode: Boolean = false,
+    val chaosMaxRotation: Int = 35, // 0 - 90 degrees
+    val chaosPalette: String = CHAOS_PALETTE_CLASSIC,
+    val chaosBackground: String = CHAOS_BG_THEME,
+    val chaosKeyColors: Map<String, Int> = emptyMap(), // key id -> ARGB color
+    val chaosSeed: Int = 0,
     val showKeyPopups: Boolean = true,
     val showSecondaryKeys: Boolean = true,
     val showGlobeKey: Boolean = true,
@@ -126,6 +131,16 @@ data class KiebordPreferences(
 
     companion object {
         const val VOICE_PROVIDER_GOOGLE = "google"
+
+        const val CHAOS_PALETTE_CLASSIC = "classic"
+        const val CHAOS_PALETTE_RAINBOW = "rainbow"
+        const val CHAOS_PALETTE_NEON = "neon"
+        const val CHAOS_PALETTE_PASTEL = "pastel"
+        const val CHAOS_PALETTE_MONO = "mono"
+
+        const val CHAOS_BG_THEME = "theme"
+        const val CHAOS_BG_WHITE = "white"
+        const val CHAOS_BG_AMOLED = "amoled"
 
         const val THEME_DEFAULT_DARK = "default_dark"
         const val THEME_AMOLED_BLACK = "amoled_black"

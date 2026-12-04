@@ -294,7 +294,7 @@ fun ReorderableToolbar(
                                 }
                             )
                             .border(
-                                width = if (isDraggingThisItem || isHoveredByDrawerItem || isActive || isCustomizeMode) (1.5f * scaleFactor).coerceAtLeast(1f).dp else 0.dp,
+                                width = if (isDraggingThisItem || isHoveredByDrawerItem || isActive) (1.5f * scaleFactor).coerceAtLeast(1f).dp else 0.dp,
                                 color = when {
                                     !isEnabled -> if (isCustomizeMode) colorScheme.keyForeground.copy(alpha = 0.08f) else Color.Transparent
                                     isHoveredByDrawerItem || isDraggingThisItem -> colorScheme.accentColor

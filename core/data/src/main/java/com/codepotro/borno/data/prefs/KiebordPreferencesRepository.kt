@@ -48,6 +48,7 @@ class KiebordPreferencesRepository private constructor(private val context: Cont
         val CHAOS_BACKGROUND = stringPreferencesKey("pref_chaos_background")
         val CHAOS_KEY_COLORS = stringPreferencesKey("pref_chaos_key_colors")
         val CHAOS_SEED = intPreferencesKey("pref_chaos_seed")
+        val TOOLBAR_COLLAPSED = booleanPreferencesKey("pref_toolbar_collapsed")
         val SHOW_KEY_POPUPS = booleanPreferencesKey("pref_show_key_popups")
         val SHOW_SECONDARY_KEYS = booleanPreferencesKey("pref_show_secondary_keys")
         val SHOW_GLOBE_KEY = booleanPreferencesKey("pref_show_globe_key")
@@ -150,6 +151,7 @@ class KiebordPreferencesRepository private constructor(private val context: Cont
                 chaosBackground = prefs[PreferencesKeys.CHAOS_BACKGROUND] ?: KiebordPreferences.CHAOS_BG_THEME,
                 chaosKeyColors = decodeChaosKeyColors(prefs[PreferencesKeys.CHAOS_KEY_COLORS]),
                 chaosSeed = prefs[PreferencesKeys.CHAOS_SEED] ?: 0,
+                toolbarCollapsed = prefs[PreferencesKeys.TOOLBAR_COLLAPSED] ?: false,
                 showKeyPopups = prefs[PreferencesKeys.SHOW_KEY_POPUPS] ?: true,
                 showSecondaryKeys = prefs[PreferencesKeys.SHOW_SECONDARY_KEYS] ?: true,
                 showGlobeKey = prefs[PreferencesKeys.SHOW_GLOBE_KEY] ?: true,
@@ -348,6 +350,10 @@ class KiebordPreferencesRepository private constructor(private val context: Cont
 
     suspend fun clearChaosKeyColors() {
         context.kiebordDataStore.edit { it.remove(PreferencesKeys.CHAOS_KEY_COLORS) }
+    }
+
+    suspend fun updateToolbarCollapsed(collapsed: Boolean) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.TOOLBAR_COLLAPSED] = collapsed }
     }
 
     suspend fun shuffleChaos() {

@@ -859,6 +859,10 @@ class KiebordService : InputMethodService() {
                     },
                     showKeyBorders = preferencesState.showKeyBorders,
                     showKeyShadows = preferencesState.showKeyShadows,
+                    toolbarCollapsed = preferencesState.toolbarCollapsed,
+                    onToolbarCollapsedChange = { collapsed ->
+                        serviceScope.launch { preferencesRepo.updateToolbarCollapsed(collapsed) }
+                    },
                     defaultShowSecondaryKeys = preferencesState.showSecondaryKeys,
                     onSecondaryKeysToggle = { enabled ->
                         serviceScope.launch { preferencesRepo.updateShowSecondaryKeys(enabled) }

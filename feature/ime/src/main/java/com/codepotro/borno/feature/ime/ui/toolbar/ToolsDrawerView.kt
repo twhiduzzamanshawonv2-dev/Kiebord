@@ -167,39 +167,27 @@ fun ToolsDrawerView(
             },
         verticalArrangement = Arrangement.spacedBy((8 * scaleFactor).coerceIn(4f, 10f).dp)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = (3 * scaleFactor).coerceIn(1f, 4f).dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "Hold and drag to customize",
-                color = colorScheme.keyForeground.copy(alpha = 0.6f),
-                fontSize = (11.5f * scaleFactor).coerceIn(9f, 12f).sp,
-                fontWeight = FontWeight.Normal
-            )
-        }
+        Spacer(modifier = Modifier.height((6 * scaleFactor).coerceIn(3f, 8f).dp))
 
         BoxWithConstraints(
             modifier = Modifier.fillMaxWidth()
         ) {
             val totalWidth = maxWidth
             val maxCols = if (!isFloating && !isLandscape) 4 else 6
-            val targetColWidth = (78 * scaleFactor).coerceIn(52f, 86f).dp
+            val targetColWidth = (84 * scaleFactor).coerceIn(56f, 96f).dp
             val numColumns = (totalWidth / targetColWidth).toInt().coerceIn(2, maxCols)
             val chunkedTools = drawerTools.chunked(numColumns)
             val colWidth = totalWidth / numColumns
-            val tileWidth = (colWidth - (6 * scaleFactor).dp).coerceIn(
-                (42 * scaleFactor).coerceAtLeast(34f).dp,
-                (78 * scaleFactor).coerceAtLeast(48f).dp
+            val tileWidth = (colWidth - (14 * scaleFactor).dp).coerceIn(
+                (46 * scaleFactor).coerceAtLeast(36f).dp,
+                (92 * scaleFactor).coerceAtLeast(56f).dp
             )
-            val tileHeight = (42 * scaleFactor).coerceIn(28f, 48f).dp
-            val tileRadius = (12 * scaleFactor).coerceIn(6f, 14f).dp
+            val tileHeight = (56 * scaleFactor).coerceIn(36f, 62f).dp
+            val tileRadius = (16 * scaleFactor).coerceIn(8f, 18f).dp
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy((8 * scaleFactor).coerceIn(4f, 12f).dp)
+                verticalArrangement = Arrangement.spacedBy((14 * scaleFactor).coerceIn(8f, 18f).dp)
             ) {
             chunkedTools.forEachIndexed { rowIndex, rowActions ->
                 Row(
@@ -400,7 +388,7 @@ private fun ToolGridItem(
                     }
                 )
                 .border(
-                    width = if (isDragging || isHovered || isActive) 1.5.dp else 1.dp,
+                    width = if (isDragging || isHovered || isActive) 1.5.dp else 0.dp,
                     color = when {
                         !isEnabled -> colorScheme.keyForeground.copy(alpha = 0.08f)
                         isHovered || isDragging -> colorScheme.accentColor
@@ -418,7 +406,7 @@ private fun ToolGridItem(
                 else -> colorScheme.keyForeground
             }
             val maxIconInTile = (tileHeight - 6.dp).value.coerceAtLeast(14f)
-            val iconSize = ((if (tool.iconResId != null) 25.5f else 22f) * scaleFactor).coerceIn(14f, maxIconInTile).dp
+            val iconSize = ((if (tool.iconResId != null) 28f else 26f) * scaleFactor).coerceIn(14f, maxIconInTile).dp
             if (isHovered) {
                 Icon(
                     imageVector = Icons.Outlined.SwapHoriz,
@@ -443,13 +431,13 @@ private fun ToolGridItem(
             }
         }
 
-        Spacer(modifier = Modifier.height((4 * scaleFactor).coerceIn(2f, 6f).dp))
+        Spacer(modifier = Modifier.height((6 * scaleFactor).coerceIn(3f, 8f).dp))
 
         // Label below the tile
         Text(
             text = if (isHovered) "Swap" else tool.label,
             color = optionLabelColor,
-            fontSize = (11 * scaleFactor).coerceIn(8.5f, 12f).sp,
+            fontSize = (12 * scaleFactor).coerceIn(9f, 13f).sp,
             lineHeight = (13 * scaleFactor).coerceIn(10f, 14f).sp,
             fontWeight = if (isHovered || isActive) FontWeight.SemiBold else FontWeight.Normal,
             textAlign = TextAlign.Center,

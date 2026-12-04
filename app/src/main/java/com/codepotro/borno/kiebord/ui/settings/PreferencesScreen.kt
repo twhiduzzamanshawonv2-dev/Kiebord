@@ -54,7 +54,7 @@ fun PreferencesScreen(
     onUpdateLongPressPrimaryShortcutsSecondary: (Boolean) -> Unit = {},
     onUpdateShowNumberRow: (Boolean) -> Unit,
     onUpdateShowKeyPopups: (Boolean) -> Unit,
-    onUpdateChaosMode: (Boolean) -> Unit = {},
+    onOpenChaosMode: () -> Unit = {},
     onUpdateShowSecondaryKeys: (Boolean) -> Unit = {},
     onUpdateShowGlobeKey: (Boolean) -> Unit = {},
     onUpdateShowEmojiKey: (Boolean) -> Unit = {},
@@ -272,12 +272,12 @@ fun PreferencesScreen(
                 onCheckedChange = onUpdateShowKeyPopups
             )
 
-            SettingsToggleItem(
+            SettingsNavigationItem(
                 title = "Chaos Mode",
-                subtitle = "Give every key label a random color and a random tilt",
-                checked = preferences.chaosMode,
+                subtitle = if (preferences.chaosMode) "On · random colors & tilted keys" else "Off · random colors & tilted keys",
                 position = GroupPosition.BOTTOM,
-                onCheckedChange = onUpdateChaosMode
+                showChevron = true,
+                onClick = onOpenChaosMode
             )
         }
 

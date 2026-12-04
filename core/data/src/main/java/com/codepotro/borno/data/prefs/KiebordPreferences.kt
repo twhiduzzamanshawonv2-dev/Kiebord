@@ -15,6 +15,7 @@ data class KiebordPreferences(
     val showNumberRow: Boolean = false,
     val showKeyBorders: Boolean = true,
     val showKeyShadows: Boolean = true,
+    val chaosMode: Boolean = false,
     val showKeyPopups: Boolean = true,
     val showSecondaryKeys: Boolean = true,
     val showGlobeKey: Boolean = true,

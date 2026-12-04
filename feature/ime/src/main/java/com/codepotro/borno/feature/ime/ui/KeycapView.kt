@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -169,7 +170,23 @@ fun KeycapView(
 
     val activeBackground = keyVisual.backgroundColor
     val bgBrush = keyVisual.backgroundBrush
-    val foregroundColor = keyVisual.foregroundColor
+
+    // Chaos Mode: random color + random rotation per key (space bar stays normal)
+    val chaosActive = ChaosMode.enabled && ChaosMode.appliesTo(key)
+    val chaosBackground = if (activeBackground.alpha > 0.3f) activeBackground else colorScheme.containerBackground
+    val chaosColor = remember(chaosActive, key, rowIndex, keyIndex, keyVisual.foregroundColor, chaosBackground) {
+        if (chaosActive) ChaosMode.color(key, rowIndex, keyIndex, keyVisual.foregroundColor, chaosBackground) else null
+    }
+    val chaosBadgeColor = remember(chaosActive, key, rowIndex, keyIndex, keyVisual.foregroundColor, chaosBackground) {
+        if (chaosActive) ChaosMode.color(key, rowIndex, keyIndex, keyVisual.foregroundColor, chaosBackground, salt = 99) else null
+    }
+    val chaosRotation = Modifier.then(
+        if (chaosActive) Modifier.rotate(ChaosMode.rotation(key, rowIndex, keyIndex)) else Modifier
+    )
+    val chaosBadgeRotation = Modifier.then(
+        if (chaosActive) Modifier.rotate(ChaosMode.rotation(key, rowIndex, keyIndex, salt = 99)) else Modifier
+    )
+    val foregroundColor = chaosColor ?: keyVisual.foregroundColor
     val displaySymbolLabel = key.displayLabel(shiftState)
 
     // Key shape: stadium pills for action/sym keys or custom pill/radius specs from theme
@@ -660,7 +677,9 @@ fun KeycapView(
             val badgeFontSize = if (isBanglaBadge) 10f else 11.5f
             Text(
                 text = activeFlickUp,
-                color = if (isPressed && colorScheme.keyPressedForeground != Color.Unspecified) {
+                color = if (chaosBadgeColor != null) {
+                    chaosBadgeColor.copy(alpha = 0.75f)
+                } else if (isPressed && colorScheme.keyPressedForeground != Color.Unspecified) {
                     colorScheme.keyPressedForeground.copy(alpha = 0.7f)
                 } else {
                     colorScheme.keyForeground.copy(alpha = 0.5f)
@@ -671,6 +690,7 @@ fun KeycapView(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(top = (2.2f * fontScaleFactor).dp, end = (3.8f * fontScaleFactor).dp)
+                    .then(chaosBadgeRotation)
             )
         }
 
@@ -708,14 +728,14 @@ fun KeycapView(
                 painter = painterResource(customIconResId),
                 contentDescription = key.label,
                 tint = foregroundColor,
-                modifier = Modifier.size(actionIconSize)
+                modifier = Modifier.size(actionIconSize).then(chaosRotation)
             )
         } else if (customFileBitmap != null) {
             Icon(
                 bitmap = customFileBitmap,
                 contentDescription = key.label,
                 tint = foregroundColor,
-                modifier = Modifier.size(actionIconSize)
+                modifier = Modifier.size(actionIconSize).then(chaosRotation)
             )
         } else when (key.type) {
             KeyType.SHIFT -> {
@@ -726,7 +746,7 @@ fun KeycapView(
                             painter = painterResource(R.drawable.ic_shift),
                             contentDescription = "Shift",
                             tint = foregroundColor,
-                            modifier = Modifier.size(shiftIconSize)
+                            modifier = Modifier.size(shiftIconSize).then(chaosRotation)
                         )
                     }
                     ShiftState.ONE_SHOT -> {
@@ -734,7 +754,7 @@ fun KeycapView(
                             painter = painterResource(R.drawable.ic_shift_active),
                             contentDescription = "Shift One-Shot",
                             tint = foregroundColor,
-                            modifier = Modifier.size(shiftIconSize)
+                            modifier = Modifier.size(shiftIconSize).then(chaosRotation)
                         )
                     }
                     ShiftState.CAPS_LOCK -> {
@@ -742,7 +762,7 @@ fun KeycapView(
                             painter = painterResource(R.drawable.ic_caps_lock),
                             contentDescription = "Caps Lock",
                             tint = foregroundColor,
-                            modifier = Modifier.size(shiftIconSize)
+                            modifier = Modifier.size(shiftIconSize).then(chaosRotation)
                         )
                     }
                 }
@@ -752,7 +772,7 @@ fun KeycapView(
                     imageVector = Icons.AutoMirrored.Outlined.Backspace,
                     contentDescription = "Backspace",
                     tint = foregroundColor,
-                    modifier = Modifier.size(actionIconSize)
+                    modifier = Modifier.size(actionIconSize).then(chaosRotation)
                 )
             }
             KeyType.ACTION -> {
@@ -764,7 +784,8 @@ fun KeycapView(
                         fontWeight = FontWeight.SemiBold,
                         fontFamily = KiebordTheme.fontFamily,
                         maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        modifier = chaosRotation
                     )
                 } else {
                     val icon = when (actionKeyVisual.type) {
@@ -780,7 +801,7 @@ fun KeycapView(
                         imageVector = icon,
                         contentDescription = actionKeyVisual.contentDescription,
                         tint = foregroundColor,
-                        modifier = Modifier.size(actionIconSize)
+                        modifier = Modifier.size(actionIconSize).then(chaosRotation)
                     )
                 }
             }
@@ -789,7 +810,7 @@ fun KeycapView(
                     imageVector = Icons.Outlined.Mood,
                     contentDescription = "Emoji",
                     tint = foregroundColor,
-                    modifier = Modifier.size((20 * iconScaleFactor).coerceAtLeast(11f).dp)
+                    modifier = Modifier.size((20 * iconScaleFactor).coerceAtLeast(11f).dp).then(chaosRotation)
                 )
             }
             KeyType.SWITCH_LANGUAGE -> {
@@ -797,7 +818,7 @@ fun KeycapView(
                     imageVector = Icons.Outlined.Language,
                     contentDescription = "Switch Language",
                     tint = foregroundColor,
-                    modifier = Modifier.size((20 * iconScaleFactor).coerceAtLeast(11f).dp)
+                    modifier = Modifier.size((20 * iconScaleFactor).coerceAtLeast(11f).dp).then(chaosRotation)
                 )
             }
             KeyType.SPACE -> {
@@ -845,7 +866,7 @@ fun KeycapView(
                     fontFamily = KiebordTheme.fontFamily,
                     maxLines = if (isMultiline) 2 else 1,
                     softWrap = isMultiline,
-                    modifier = if (verticalShift > 0.dp) Modifier.offset(y = verticalShift) else Modifier,
+                    modifier = (if (verticalShift > 0.dp) Modifier.offset(y = verticalShift) else Modifier).then(chaosRotation),
                     style = androidx.compose.ui.text.TextStyle(
                         fontFamily = KiebordTheme.fontFamily,
                         platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false),

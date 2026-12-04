@@ -53,6 +53,7 @@ fun PreferencesScreen(
     onUpdateLongPressPrimaryShortcutsSecondary: (Boolean) -> Unit = {},
     onUpdateShowNumberRow: (Boolean) -> Unit,
     onUpdateShowKeyPopups: (Boolean) -> Unit,
+    onUpdateChaosMode: (Boolean) -> Unit = {},
     onUpdateShowSecondaryKeys: (Boolean) -> Unit = {},
     onUpdateShowGlobeKey: (Boolean) -> Unit = {},
     onUpdateShowEmojiKey: (Boolean) -> Unit = {},
@@ -266,8 +267,16 @@ fun PreferencesScreen(
                 title = "Popup on Keypress",
                 subtitle = "Show circular character preview popup when touching keys",
                 checked = preferences.showKeyPopups,
-                position = GroupPosition.BOTTOM,
+                position = GroupPosition.MIDDLE,
                 onCheckedChange = onUpdateShowKeyPopups
+            )
+
+            SettingsToggleItem(
+                title = "Chaos Mode",
+                subtitle = "Give every key label a random color and a random tilt",
+                checked = preferences.chaosMode,
+                position = GroupPosition.BOTTOM,
+                onCheckedChange = onUpdateChaosMode
             )
         }
 

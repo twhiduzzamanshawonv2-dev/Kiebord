@@ -738,6 +738,11 @@ class KiebordService : InputMethodService() {
                 layoutRepo.getAvailableLayouts().map { it.id }.toSet()
             }
 
+            val chaosModeEnabled = preferencesState.chaosMode
+            androidx.compose.runtime.SideEffect {
+                com.codepotro.borno.feature.ime.ui.ChaosMode.enabled = chaosModeEnabled
+            }
+
             KiebordTheme(colorScheme = colorScheme) {
                 if (compactHardwareMode) {
                     HardwareKeyboardBar(

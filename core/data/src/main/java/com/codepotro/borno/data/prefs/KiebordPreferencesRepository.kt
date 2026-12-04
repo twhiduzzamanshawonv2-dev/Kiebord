@@ -42,6 +42,7 @@ class KiebordPreferencesRepository private constructor(private val context: Cont
         val SHOW_NUMBER_ROW = booleanPreferencesKey("pref_show_number_row")
         val SHOW_KEY_BORDERS = booleanPreferencesKey("pref_show_key_borders")
         val SHOW_KEY_SHADOWS = booleanPreferencesKey("pref_show_key_shadows")
+        val CHAOS_MODE = booleanPreferencesKey("pref_chaos_mode")
         val SHOW_KEY_POPUPS = booleanPreferencesKey("pref_show_key_popups")
         val SHOW_SECONDARY_KEYS = booleanPreferencesKey("pref_show_secondary_keys")
         val SHOW_GLOBE_KEY = booleanPreferencesKey("pref_show_globe_key")
@@ -138,6 +139,7 @@ class KiebordPreferencesRepository private constructor(private val context: Cont
                 showNumberRow = prefs[PreferencesKeys.SHOW_NUMBER_ROW] ?: false,
                 showKeyBorders = prefs[PreferencesKeys.SHOW_KEY_BORDERS] ?: true,
                 showKeyShadows = prefs[PreferencesKeys.SHOW_KEY_SHADOWS] ?: true,
+                chaosMode = prefs[PreferencesKeys.CHAOS_MODE] ?: false,
                 showKeyPopups = prefs[PreferencesKeys.SHOW_KEY_POPUPS] ?: true,
                 showSecondaryKeys = prefs[PreferencesKeys.SHOW_SECONDARY_KEYS] ?: true,
                 showGlobeKey = prefs[PreferencesKeys.SHOW_GLOBE_KEY] ?: true,
@@ -307,6 +309,10 @@ class KiebordPreferencesRepository private constructor(private val context: Cont
 
     suspend fun updateShowKeyShadows(enabled: Boolean) {
         context.kiebordDataStore.edit { it[PreferencesKeys.SHOW_KEY_SHADOWS] = enabled }
+    }
+
+    suspend fun updateChaosMode(enabled: Boolean) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.CHAOS_MODE] = enabled }
     }
 
     suspend fun updateShowKeyPopups(enabled: Boolean) {

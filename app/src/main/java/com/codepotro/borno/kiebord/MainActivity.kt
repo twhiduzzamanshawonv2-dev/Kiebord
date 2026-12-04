@@ -638,6 +638,9 @@ fun KiebordSettingsApp(
                             onUpdateShowKeyPopups = { enabled ->
                                 scope.launch { preferencesRepo.updateShowKeyPopups(enabled) }
                             },
+                            onUpdateChaosMode = { enabled ->
+                                scope.launch { preferencesRepo.updateChaosMode(enabled) }
+                            },
                             onUpdateShowSecondaryKeys = { enabled ->
                                 scope.launch { preferencesRepo.updateShowSecondaryKeys(enabled) }
                             },

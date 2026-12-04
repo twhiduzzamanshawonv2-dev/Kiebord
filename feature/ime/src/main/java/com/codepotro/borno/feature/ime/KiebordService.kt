@@ -848,6 +848,11 @@ class KiebordService : InputMethodService() {
                 layoutRepo.getAvailableLayouts().map { it.id }.toSet()
             }
 
+            val chaosModeEnabled = preferencesState.chaosMode
+            androidx.compose.runtime.SideEffect {
+                com.codepotro.borno.feature.ime.ui.ChaosMode.enabled = chaosModeEnabled
+            }
+
             androidx.compose.runtime.CompositionLocalProvider(
                 com.codepotro.borno.feature.ime.ui.LocalResetOneShotShift provides ::resetOneShotShiftIfNeeded
             ) {

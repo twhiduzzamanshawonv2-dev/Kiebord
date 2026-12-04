@@ -849,8 +849,10 @@ class KiebordService : InputMethodService() {
             }
 
             val chaosConfig = com.codepotro.borno.feature.ime.ui.ChaosConfig.from(preferencesState)
+            val keyLabelWeight = preferencesState.keyLabelWeight
             androidx.compose.runtime.SideEffect {
                 com.codepotro.borno.feature.ime.ui.ChaosMode.config = chaosConfig
+                com.codepotro.borno.feature.ime.ui.KeyLabelStyle.weight = keyLabelWeight
             }
 
             androidx.compose.runtime.CompositionLocalProvider(

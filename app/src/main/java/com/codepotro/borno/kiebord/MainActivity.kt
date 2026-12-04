@@ -125,8 +125,10 @@ class MainActivity : ComponentActivity() {
             }
 
             val chaosConfig = com.codepotro.borno.feature.ime.ui.ChaosConfig.from(preferences)
+            val keyLabelWeight = preferences.keyLabelWeight
             androidx.compose.runtime.SideEffect {
                 com.codepotro.borno.feature.ime.ui.ChaosMode.config = chaosConfig
+                com.codepotro.borno.feature.ime.ui.KeyLabelStyle.weight = keyLabelWeight
             }
 
             val isDark = isSystemInDarkTheme()
@@ -642,6 +644,9 @@ fun KiebordSettingsApp(
                             },
                             onUpdateShowKeyPopups = { enabled ->
                                 scope.launch { preferencesRepo.updateShowKeyPopups(enabled) }
+                            },
+                            onUpdateKeyLabelWeight = { weight ->
+                                scope.launch { preferencesRepo.updateKeyLabelWeight(weight) }
                             },
                             onOpenChaosMode = {
                                 navigateTo(SettingsScreen.ChaosMode)

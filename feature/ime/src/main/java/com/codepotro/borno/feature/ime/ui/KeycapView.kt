@@ -829,7 +829,7 @@ fun KeycapView(
                         text = spaceLabel,
                         color = foregroundColor,
                         fontSize = (15.5f * fontScaleFactor).coerceAtLeast(8f).sp,
-                        fontWeight = FontWeight.Medium,
+                        fontWeight = KeyLabelStyle.labelWeight,
                         fontFamily = KiebordTheme.fontFamily,
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -863,7 +863,7 @@ fun KeycapView(
                     text = displaySymbolLabel,
                     color = foregroundColor,
                     fontSize = textSize,
-                    fontWeight = if (key.type == KeyType.SYMBOLS) FontWeight.Bold else FontWeight.Medium,
+                    fontWeight = if (key.type == KeyType.SYMBOLS) KeyLabelStyle.heavier(200) else KeyLabelStyle.labelWeight,
                     fontFamily = KiebordTheme.fontFamily,
                     maxLines = if (isMultiline) 2 else 1,
                     softWrap = isMultiline,
@@ -962,7 +962,7 @@ fun KeycapView(
                     text = displaySymbolLabel,
                     color = popupFg,
                     fontSize = (popupFontSize * scaleFactor).coerceIn(18f, 34f).sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = KeyLabelStyle.heavier(100),
                     fontFamily = KiebordTheme.fontFamily,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     style = androidx.compose.ui.text.TextStyle(

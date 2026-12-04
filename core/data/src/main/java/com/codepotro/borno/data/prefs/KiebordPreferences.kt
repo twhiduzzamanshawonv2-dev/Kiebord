@@ -22,6 +22,7 @@ data class KiebordPreferences(
     val chaosKeyColors: Map<String, Int> = emptyMap(), // key id -> ARGB color
     val chaosSeed: Int = 0,
     val toolbarCollapsed: Boolean = false,
+    val keyLabelWeight: Int = 500, // 100 (thin) - 900 (black)
     val showKeyPopups: Boolean = true,
     val showSecondaryKeys: Boolean = true,
     val showGlobeKey: Boolean = true,

@@ -54,6 +54,7 @@ fun PreferencesScreen(
     onUpdateShowNumberRow: (Boolean) -> Unit,
     onUpdateShowKeyPopups: (Boolean) -> Unit,
     onOpenChaosMode: () -> Unit = {},
+    onUpdateKeyLabelWeight: (Int) -> Unit = {},
     onUpdateShowSecondaryKeys: (Boolean) -> Unit = {},
     onUpdateShowGlobeKey: (Boolean) -> Unit = {},
     onUpdateShowEmojiKey: (Boolean) -> Unit = {},
@@ -269,6 +270,17 @@ fun PreferencesScreen(
                 checked = preferences.showKeyPopups,
                 position = GroupPosition.MIDDLE,
                 onCheckedChange = onUpdateShowKeyPopups
+            )
+
+            SettingsSliderItem(
+                title = "Key Label Boldness",
+                subtitle = "How thick the letters on the keys look",
+                value = preferences.keyLabelWeight.toFloat(),
+                valueRange = 100f..900f,
+                steps = 7,
+                valueLabel = com.codepotro.borno.feature.ime.ui.KeyLabelStyle.nameFor(preferences.keyLabelWeight),
+                position = GroupPosition.MIDDLE,
+                onValueChange = { onUpdateKeyLabelWeight(Math.round(it / 100f).coerceIn(1, 9) * 100) }
             )
 
             SettingsNavigationItem(

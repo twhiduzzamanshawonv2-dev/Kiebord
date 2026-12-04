@@ -246,6 +246,8 @@ fun KeyboardRootView(
     onNumberRowToggle: ((Boolean) -> Unit)? = null,
     showKeyBorders: Boolean = true,
     showKeyShadows: Boolean = true,
+    toolbarCollapsed: Boolean = false,
+    onToolbarCollapsedChange: (Boolean) -> Unit = {},
     defaultShowSecondaryKeys: Boolean = true,
     onSecondaryKeysToggle: ((Boolean) -> Unit)? = null,
     defaultShowKeyPopups: Boolean = true,
@@ -569,6 +571,8 @@ fun KeyboardRootView(
     var isResizerOpen by remember { mutableStateOf(false) }
     var isTextEditOpen by remember { mutableStateOf(false) }
     var isToolsDrawerOpen by remember { mutableStateOf(false) }
+    // Borno-style collapsed toolbar: only the logo and mic are shown
+    var isToolbarCollapsed by remember(toolbarCollapsed) { mutableStateOf(toolbarCollapsed) }
     var isSuggestionsExpanded by remember { mutableStateOf(false) }
     var showNumberRow by remember(defaultShowNumberRow) { mutableStateOf(defaultShowNumberRow) }
     var showEmojiRow by remember(defaultShowEmojiRow) { mutableStateOf(defaultShowEmojiRow) }
@@ -1410,8 +1414,10 @@ fun KeyboardRootView(
                                         isToolbarOptionsVisible = false
                                     }
                                     else -> {
-                                        isToolsDrawerOpen = true
-                                        isToolbarOptionsVisible = true
+                                        // Logo tap hides / shows the toolbar icons (Borno style)
+                                        performHaptic(HapticFeedbackType.TextHandleMove)
+                                        isToolbarCollapsed = !isToolbarCollapsed
+                                        onToolbarCollapsedChange(isToolbarCollapsed)
                                     }
                                 }
                             },
@@ -1424,7 +1430,7 @@ fun KeyboardRootView(
                                     isSuggestionsExpanded -> "Collapse Suggestions"
                                     isToolsDrawerOpen -> "Close Tools"
                                     isToolbarOptionsVisible -> "Show Suggestions"
-                                    else -> "All Tools"
+                                    else -> "Close Tools"
                                 },
                                 tint = colorScheme.effectiveToolbarForeground,
                                 modifier = Modifier.size((20 * scaleFactor).coerceAtLeast(16f).dp)
@@ -1439,7 +1445,7 @@ fun KeyboardRootView(
                         } else {
                             Icon(
                                 painter = painterResource(R.drawable.ic_kiebord_top),
-                                contentDescription = "All Tools",
+                                contentDescription = if (isToolbarCollapsed) "Show Toolbar" else "Hide Toolbar",
                                 tint = colorScheme.effectiveToolbarForeground,
                                 modifier = Modifier.size((26 * scaleFactor).coerceAtLeast(18f).dp)
                             )
@@ -1640,6 +1646,9 @@ fun KeyboardRootView(
                         if (trailingBalanceWidth > 0.dp) {
                             Spacer(modifier = Modifier.width(trailingBalanceWidth))
                         }
+                    } else if (isToolbarCollapsed && !isToolsDrawerOpen) {
+                        // Collapsed: empty strip between the logo and the mic
+                        Spacer(modifier = Modifier.weight(1f).fillMaxHeight())
                     } else {
                         ReorderableToolbar(
                             pinnedTools = pinnedTools,
@@ -1678,6 +1687,46 @@ fun KeyboardRootView(
                                 .weight(1f)
                                 .fillMaxHeight()
                         )
+                    }
+
+                    // 2b. All-tools grid button (opens the tools panel), hidden when collapsed
+                    val showGridButton = voiceInputState !is VoiceInputState.Listening &&
+                        !isSuggestionsExpanded &&
+                        (isToolsDrawerOpen || (!isToolbarCollapsed && (displayedSuggestions.isEmpty() || isToolbarOptionsVisible)))
+                    if (showGridButton) {
+                        val gridTileShape = RoundedCornerShape((8 * scaleFactor).coerceIn(4f, 10f).dp)
+                        Box(
+                            modifier = Modifier
+                                .padding(horizontal = 2.dp)
+                                .size(
+                                    width = (if (isToolsDrawerOpen) 56f else 44f).let { (it * scaleFactor).coerceAtLeast(30f) }.dp,
+                                    height = (34 * scaleFactor).coerceIn(24f, 40f).dp
+                                )
+                                .clip(gridTileShape)
+                                .background(
+                                    if (isToolsDrawerOpen) colorScheme.effectiveActiveOptionHighlight.copy(alpha = 0.22f)
+                                    else Color.Transparent
+                                )
+                                .clickable {
+                                    performHaptic(HapticFeedbackType.TextHandleMove)
+                                    if (isToolsDrawerOpen) {
+                                        isToolsDrawerOpen = false
+                                        isToolbarOptionsVisible = false
+                                    } else {
+                                        isSuggestionsExpanded = false
+                                        isToolsDrawerOpen = true
+                                        isToolbarOptionsVisible = true
+                                    }
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.GridView,
+                                contentDescription = if (isToolsDrawerOpen) "Close Tools" else "All Tools",
+                                tint = if (isToolsDrawerOpen) colorScheme.effectiveActiveOptionHighlight else colorScheme.effectiveToolbarForeground,
+                                modifier = Modifier.size((23f * scaleFactor).coerceIn(14f, 26f).dp)
+                            )
+                        }
                     }
 
                     // 3. Right edge key: Voice key with filled mic icon

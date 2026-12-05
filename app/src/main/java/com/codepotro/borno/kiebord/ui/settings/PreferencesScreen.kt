@@ -56,6 +56,7 @@ fun PreferencesScreen(
     onOpenChaosMode: () -> Unit = {},
     onUpdateKeyLabelWeight: (Int) -> Unit = {},
     onOpenKeyFonts: () -> Unit = {},
+    onUpdateSpaceBarBorder: (Boolean) -> Unit = {},
     onUpdateShowSecondaryKeys: (Boolean) -> Unit = {},
     onUpdateShowGlobeKey: (Boolean) -> Unit = {},
     onUpdateShowEmojiKey: (Boolean) -> Unit = {},
@@ -282,6 +283,14 @@ fun PreferencesScreen(
                 valueLabel = com.codepotro.borno.feature.ime.ui.KeyLabelStyle.nameFor(preferences.keyLabelWeight),
                 position = GroupPosition.MIDDLE,
                 onValueChange = { onUpdateKeyLabelWeight(Math.round(it / 100f).coerceIn(1, 9) * 100) }
+            )
+
+            SettingsToggleItem(
+                title = "Space Bar Border",
+                subtitle = "Outline the English / বাংলা space bar, even when other keys have no border",
+                checked = preferences.spaceBarBorder,
+                position = GroupPosition.MIDDLE,
+                onCheckedChange = onUpdateSpaceBarBorder
             )
 
             SettingsNavigationItem(

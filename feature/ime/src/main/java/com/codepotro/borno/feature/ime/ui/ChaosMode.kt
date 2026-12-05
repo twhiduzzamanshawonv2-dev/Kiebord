@@ -27,8 +27,7 @@ data class ChaosConfig(
     val rotationStyle: String = KiebordPreferences.CHAOS_ROTATION_UNIQUE,
     val includeSpace: Boolean = false,
     val includeHints: Boolean = true,
-    val rotateBottomRow: Boolean = false,
-    val spaceBorder: Boolean = true
+    val rotateBottomRow: Boolean = false
 ) {
     companion object {
         fun from(prefs: KiebordPreferences) = ChaosConfig(
@@ -44,8 +43,7 @@ data class ChaosConfig(
             rotationStyle = prefs.chaosRotationStyle,
             includeSpace = prefs.chaosIncludeSpace,
             includeHints = prefs.chaosIncludeHints,
-            rotateBottomRow = prefs.chaosRotateBottomRow,
-            spaceBorder = prefs.chaosSpaceBorder
+            rotateBottomRow = prefs.chaosRotateBottomRow
         )
     }
 }

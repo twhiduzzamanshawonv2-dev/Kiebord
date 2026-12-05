@@ -32,7 +32,7 @@ data class KiebordPreferences(
     val chaosIncludeSpace: Boolean = false,
     val chaosIncludeHints: Boolean = true,
     val chaosRotateBottomRow: Boolean = false,
-    val chaosSpaceBorder: Boolean = true,
+    val spaceBarBorder: Boolean = false, // outline the space bar in normal and Chaos Mode
     val showKeyPopups: Boolean = true,
     val showSecondaryKeys: Boolean = true,
     val showGlobeKey: Boolean = true,

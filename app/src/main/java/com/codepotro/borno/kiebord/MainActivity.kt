@@ -121,11 +121,13 @@ class MainActivity : ComponentActivity() {
 
             val chaosConfig = com.codepotro.borno.feature.ime.ui.ChaosConfig.from(preferences)
             val keyLabelWeight = preferences.keyLabelWeight
+            val spaceBarBorder = preferences.spaceBarBorder
             val keyFontEnglish = preferences.keyFontEnglish
             val keyFontBangla = preferences.keyFontBangla
             androidx.compose.runtime.SideEffect {
                 com.codepotro.borno.feature.ime.ui.ChaosMode.config = chaosConfig
                 com.codepotro.borno.feature.ime.ui.KeyLabelStyle.weight = keyLabelWeight
+                com.codepotro.borno.feature.ime.ui.KeyLabelStyle.spaceBarBorder = spaceBarBorder
                 com.codepotro.borno.feature.ime.ui.KeyLabelStyle.englishFontId = keyFontEnglish
                 com.codepotro.borno.feature.ime.ui.KeyLabelStyle.banglaFontId = keyFontBangla
             }
@@ -647,6 +649,9 @@ fun KiebordSettingsApp(
                             onUpdateKeyLabelWeight = { weight ->
                                 scope.launch { preferencesRepo.updateKeyLabelWeight(weight) }
                             },
+                            onUpdateSpaceBarBorder = { enabled ->
+                                scope.launch { preferencesRepo.updateSpaceBarBorder(enabled) }
+                            },
                             onOpenKeyFonts = {
                                 navigateTo(SettingsScreen.KeyFonts)
                             },
@@ -745,7 +750,7 @@ fun KiebordSettingsApp(
                                 scope.launch { preferencesRepo.updateChaosRotateBottomRow(enabled) }
                             },
                             onUpdateSpaceBorder = { enabled ->
-                                scope.launch { preferencesRepo.updateChaosSpaceBorder(enabled) }
+                                scope.launch { preferencesRepo.updateSpaceBarBorder(enabled) }
                             },
                             onResetLook = {
                                 scope.launch { preferencesRepo.resetChaosLook() }

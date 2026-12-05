@@ -182,11 +182,18 @@ fun KeycapView(
     val chaosBadgeColor = remember(chaosConfig, chaosHintsActive, key, rowIndex, keyIndex, keyVisual.foregroundColor, chaosBackground) {
         if (chaosHintsActive) ChaosMode.color(key, rowIndex, keyIndex, keyVisual.foregroundColor, chaosBackground, salt = 99) else null
     }
-    // Chaos key borders / boxes apply to every key (space bar included) while Chaos Mode is on
-    val chaosBorderColor = if (chaosConfig.enabled && (key.type != KeyType.SPACE || chaosConfig.spaceBorder)) {
-        ChaosMode.borderColor(chaosColor, keyVisual.foregroundColor, colorScheme.containerBackground)
-    } else null
-    val chaosBoxFill = if (chaosConfig.enabled && !isPressed && (key.type != KeyType.SPACE || chaosConfig.spaceBorder)) {
+    // Chaos key borders / boxes for normal keys. The space bar has its own on/off switch
+    // ("Space Bar Border") that works in both normal and Chaos Mode, even when no other key has a border.
+    val isSpaceKey = key.type == KeyType.SPACE
+    val spaceBorderOn = KeyLabelStyle.spaceBarBorder
+    val chaosBorderColor = when {
+        isSpaceKey && !spaceBorderOn -> null
+        isSpaceKey -> (if (chaosConfig.enabled) ChaosMode.borderColor(chaosColor, keyVisual.foregroundColor, colorScheme.containerBackground) else null)
+            ?: KeyLabelStyle.spaceBarBorderColor(colorScheme.containerBackground)
+        chaosConfig.enabled -> ChaosMode.borderColor(chaosColor, keyVisual.foregroundColor, colorScheme.containerBackground)
+        else -> null
+    }
+    val chaosBoxFill = if (chaosConfig.enabled && !isPressed && (!isSpaceKey || spaceBorderOn)) {
         ChaosMode.boxFill(colorScheme.containerBackground)
     } else null
     // Bottom row (?123 , space . enter) stays straight unless the user chose to rotate it

@@ -59,7 +59,7 @@ class KiebordPreferencesRepository private constructor(private val context: Cont
         val CHAOS_INCLUDE_SPACE = booleanPreferencesKey("pref_chaos_include_space")
         val CHAOS_INCLUDE_HINTS = booleanPreferencesKey("pref_chaos_include_hints")
         val CHAOS_ROTATE_BOTTOM_ROW = booleanPreferencesKey("pref_chaos_rotate_bottom_row")
-        val CHAOS_SPACE_BORDER = booleanPreferencesKey("pref_chaos_space_border")
+        val SPACE_BAR_BORDER = booleanPreferencesKey("pref_space_bar_border")
         val SHOW_KEY_POPUPS = booleanPreferencesKey("pref_show_key_popups")
         val SHOW_SECONDARY_KEYS = booleanPreferencesKey("pref_show_secondary_keys")
         val SHOW_GLOBE_KEY = booleanPreferencesKey("pref_show_globe_key")
@@ -173,7 +173,7 @@ class KiebordPreferencesRepository private constructor(private val context: Cont
                 chaosIncludeSpace = prefs[PreferencesKeys.CHAOS_INCLUDE_SPACE] ?: false,
                 chaosIncludeHints = prefs[PreferencesKeys.CHAOS_INCLUDE_HINTS] ?: true,
                 chaosRotateBottomRow = prefs[PreferencesKeys.CHAOS_ROTATE_BOTTOM_ROW] ?: false,
-                chaosSpaceBorder = prefs[PreferencesKeys.CHAOS_SPACE_BORDER] ?: true,
+                spaceBarBorder = prefs[PreferencesKeys.SPACE_BAR_BORDER] ?: false,
                 showKeyPopups = prefs[PreferencesKeys.SHOW_KEY_POPUPS] ?: true,
                 showSecondaryKeys = prefs[PreferencesKeys.SHOW_SECONDARY_KEYS] ?: true,
                 showGlobeKey = prefs[PreferencesKeys.SHOW_GLOBE_KEY] ?: true,
@@ -385,8 +385,8 @@ class KiebordPreferencesRepository private constructor(private val context: Cont
         context.kiebordDataStore.edit { it[PreferencesKeys.CHAOS_ROTATE_BOTTOM_ROW] = enabled }
     }
 
-    suspend fun updateChaosSpaceBorder(enabled: Boolean) {
-        context.kiebordDataStore.edit { it[PreferencesKeys.CHAOS_SPACE_BORDER] = enabled }
+    suspend fun updateSpaceBarBorder(enabled: Boolean) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.SPACE_BAR_BORDER] = enabled }
     }
 
     suspend fun updateChaosIncludeHints(enabled: Boolean) {
@@ -408,7 +408,6 @@ class KiebordPreferencesRepository private constructor(private val context: Cont
             it.remove(PreferencesKeys.CHAOS_INCLUDE_SPACE)
             it.remove(PreferencesKeys.CHAOS_INCLUDE_HINTS)
             it.remove(PreferencesKeys.CHAOS_ROTATE_BOTTOM_ROW)
-            it.remove(PreferencesKeys.CHAOS_SPACE_BORDER)
         }
     }
 

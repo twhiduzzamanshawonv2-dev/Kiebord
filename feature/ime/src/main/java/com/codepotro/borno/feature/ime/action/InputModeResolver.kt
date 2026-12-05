@@ -254,6 +254,10 @@ object InputModeResolver {
         val isMultiline = (flags and InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0
         val action = info.imeOptions and EditorInfo.IME_MASK_ACTION
 
+        // A search action key means a search box, even if the app also marked it multi-line
+        // (some chat apps do). Search boxes should never auto-capitalize.
+        if (action == EditorInfo.IME_ACTION_SEARCH) return true
+
         // Single-line fields with search/go action, autocomplete flag, or inside search widgets/browser bars
         if (!isMultiline) {
             if (action == EditorInfo.IME_ACTION_SEARCH || action == EditorInfo.IME_ACTION_GO) {

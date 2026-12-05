@@ -2149,12 +2149,30 @@ class KiebordService : InputMethodService() {
                 }
             }
             KeyType.DELETE -> {
-                if (shiftState == ShiftState.ONE_SHOT) {
-                    shiftState = ShiftState.UNSHIFTED
-                }
                 val editorInfo = currentEditorInfoState ?: currentInputEditorInfo
                 val isPass = InputModeResolver.isPasswordField(editorInfo)
                 val isDirect = isPass || InputModeResolver.isDirectCommit(editorInfo) || PredefinedLayouts.isNumberLayout(activeLayout.id)
+
+                // Backspace in an already-empty field: there is nothing to delete, so leave the
+                // keyboard exactly as it is. Without this, shift was switched off and then
+                // re-evaluated, which made the keys (and the space/enter labels) flicker to
+                // capitals on every tap.
+                if (!isDirect &&
+                    composingBuffer.isEmpty() &&
+                    lastGestureCommittedWord.isEmpty() &&
+                    !(isTransliterationLayout() && getTransliterationManager().isComposing)
+                ) {
+                    val before = try { ic.getTextBeforeCursor(1, 0) } catch (_: Exception) { null }
+                    val selected = try { ic.getSelectedText(0) } catch (_: Exception) { null }
+                    if (before != null && before.isEmpty() && selected.isNullOrEmpty()) {
+                        activeSuggestions = emptyList()
+                        return
+                    }
+                }
+
+                if (shiftState == ShiftState.ONE_SHOT) {
+                    shiftState = ShiftState.UNSHIFTED
+                }
 
                 val selectedText = ic.getSelectedText(0)
                 if (!selectedText.isNullOrEmpty()) {

@@ -51,6 +51,8 @@ class KiebordPreferencesRepository private constructor(private val context: Cont
         val TOOLBAR_COLLAPSED = booleanPreferencesKey("pref_toolbar_collapsed")
         val KEY_LABEL_WEIGHT = intPreferencesKey("pref_key_label_weight")
         val KEY_FONT_ENGLISH = stringPreferencesKey("pref_key_font_english")
+        val KEY_LABEL_SIZE = intPreferencesKey("pref_key_label_size")
+        val KEY_HINT_SIZE = intPreferencesKey("pref_key_hint_size")
         val KEY_FONT_BANGLA = stringPreferencesKey("pref_key_font_bangla")
         val CHAOS_KEY_BORDER = stringPreferencesKey("pref_chaos_key_border")
         val CHAOS_CONTRAST = intPreferencesKey("pref_chaos_contrast")
@@ -165,6 +167,8 @@ class KiebordPreferencesRepository private constructor(private val context: Cont
                 toolbarCollapsed = prefs[PreferencesKeys.TOOLBAR_COLLAPSED] ?: false,
                 keyLabelWeight = prefs[PreferencesKeys.KEY_LABEL_WEIGHT] ?: 500,
                 keyFontEnglish = prefs[PreferencesKeys.KEY_FONT_ENGLISH] ?: "default",
+                keyLabelSize = prefs[PreferencesKeys.KEY_LABEL_SIZE] ?: 100,
+                keyHintSize = prefs[PreferencesKeys.KEY_HINT_SIZE] ?: 100,
                 keyFontBangla = prefs[PreferencesKeys.KEY_FONT_BANGLA] ?: "default",
                 chaosKeyBorder = prefs[PreferencesKeys.CHAOS_KEY_BORDER] ?: KiebordPreferences.CHAOS_BORDER_NONE,
                 chaosContrast = prefs[PreferencesKeys.CHAOS_CONTRAST] ?: 40,
@@ -351,6 +355,14 @@ class KiebordPreferencesRepository private constructor(private val context: Cont
 
     suspend fun updateChaosMaxRotation(degrees: Int) {
         context.kiebordDataStore.edit { it[PreferencesKeys.CHAOS_MAX_ROTATION] = degrees.coerceIn(0, 360) }
+    }
+
+    suspend fun updateKeyLabelSize(percent: Int) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.KEY_LABEL_SIZE] = percent.coerceIn(60, 160) }
+    }
+
+    suspend fun updateKeyHintSize(percent: Int) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.KEY_HINT_SIZE] = percent.coerceIn(60, 160) }
     }
 
     suspend fun updateKeyFontEnglish(fontId: String) {

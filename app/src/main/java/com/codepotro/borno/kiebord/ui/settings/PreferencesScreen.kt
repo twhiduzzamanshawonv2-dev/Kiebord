@@ -57,6 +57,8 @@ fun PreferencesScreen(
     onUpdateKeyLabelWeight: (Int) -> Unit = {},
     onOpenKeyFonts: () -> Unit = {},
     onUpdateSpaceBarBorder: (Boolean) -> Unit = {},
+    onUpdateKeyLabelSize: (Int) -> Unit = {},
+    onUpdateKeyHintSize: (Int) -> Unit = {},
     onUpdateShowSecondaryKeys: (Boolean) -> Unit = {},
     onUpdateShowGlobeKey: (Boolean) -> Unit = {},
     onUpdateShowEmojiKey: (Boolean) -> Unit = {},
@@ -283,6 +285,28 @@ fun PreferencesScreen(
                 valueLabel = com.codepotro.borno.feature.ime.ui.KeyLabelStyle.nameFor(preferences.keyLabelWeight),
                 position = GroupPosition.MIDDLE,
                 onValueChange = { onUpdateKeyLabelWeight(Math.round(it / 100f).coerceIn(1, 9) * 100) }
+            )
+
+            SettingsSliderItem(
+                title = "Key Label Size",
+                subtitle = "Size of the letters and numbers on the keys",
+                value = preferences.keyLabelSize.toFloat(),
+                valueRange = 60f..160f,
+                steps = 19,
+                valueLabel = "${preferences.keyLabelSize}%",
+                position = GroupPosition.MIDDLE,
+                onValueChange = { onUpdateKeyLabelSize(Math.round(it / 5f) * 5) }
+            )
+
+            SettingsSliderItem(
+                title = "Hint Symbol Size",
+                subtitle = "Size of the small symbols in key corners",
+                value = preferences.keyHintSize.toFloat(),
+                valueRange = 60f..160f,
+                steps = 19,
+                valueLabel = "${preferences.keyHintSize}%",
+                position = GroupPosition.MIDDLE,
+                onValueChange = { onUpdateKeyHintSize(Math.round(it / 5f) * 5) }
             )
 
             SettingsToggleItem(

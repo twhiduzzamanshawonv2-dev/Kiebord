@@ -121,12 +121,16 @@ class MainActivity : ComponentActivity() {
 
             val chaosConfig = com.codepotro.borno.feature.ime.ui.ChaosConfig.from(preferences)
             val keyLabelWeight = preferences.keyLabelWeight
+            val keyLabelSize = preferences.keyLabelSize
+            val keyHintSize = preferences.keyHintSize
             val spaceBarBorder = preferences.spaceBarBorder
             val keyFontEnglish = preferences.keyFontEnglish
             val keyFontBangla = preferences.keyFontBangla
             androidx.compose.runtime.SideEffect {
                 com.codepotro.borno.feature.ime.ui.ChaosMode.config = chaosConfig
                 com.codepotro.borno.feature.ime.ui.KeyLabelStyle.weight = keyLabelWeight
+                com.codepotro.borno.feature.ime.ui.KeyLabelStyle.sizePercent = keyLabelSize
+                com.codepotro.borno.feature.ime.ui.KeyLabelStyle.hintSizePercent = keyHintSize
                 com.codepotro.borno.feature.ime.ui.KeyLabelStyle.spaceBarBorder = spaceBarBorder
                 com.codepotro.borno.feature.ime.ui.KeyLabelStyle.englishFontId = keyFontEnglish
                 com.codepotro.borno.feature.ime.ui.KeyLabelStyle.banglaFontId = keyFontBangla
@@ -648,6 +652,12 @@ fun KiebordSettingsApp(
                             },
                             onUpdateKeyLabelWeight = { weight ->
                                 scope.launch { preferencesRepo.updateKeyLabelWeight(weight) }
+                            },
+                            onUpdateKeyLabelSize = { percent ->
+                                scope.launch { preferencesRepo.updateKeyLabelSize(percent) }
+                            },
+                            onUpdateKeyHintSize = { percent ->
+                                scope.launch { preferencesRepo.updateKeyHintSize(percent) }
                             },
                             onUpdateSpaceBarBorder = { enabled ->
                                 scope.launch { preferencesRepo.updateSpaceBarBorder(enabled) }

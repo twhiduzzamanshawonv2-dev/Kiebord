@@ -740,12 +740,16 @@ class KiebordService : InputMethodService() {
 
             val chaosConfig = com.codepotro.borno.feature.ime.ui.ChaosConfig.from(preferencesState)
             val keyLabelWeight = preferencesState.keyLabelWeight
+            val keyLabelSize = preferencesState.keyLabelSize
+            val keyHintSize = preferencesState.keyHintSize
             val spaceBarBorder = preferencesState.spaceBarBorder
             val keyFontEnglish = preferencesState.keyFontEnglish
             val keyFontBangla = preferencesState.keyFontBangla
             androidx.compose.runtime.SideEffect {
                 com.codepotro.borno.feature.ime.ui.ChaosMode.config = chaosConfig
                 com.codepotro.borno.feature.ime.ui.KeyLabelStyle.weight = keyLabelWeight
+                com.codepotro.borno.feature.ime.ui.KeyLabelStyle.sizePercent = keyLabelSize
+                com.codepotro.borno.feature.ime.ui.KeyLabelStyle.hintSizePercent = keyHintSize
                 com.codepotro.borno.feature.ime.ui.KeyLabelStyle.spaceBarBorder = spaceBarBorder
                 com.codepotro.borno.feature.ime.ui.KeyLabelStyle.englishFontId = keyFontEnglish
                 com.codepotro.borno.feature.ime.ui.KeyLabelStyle.banglaFontId = keyFontBangla

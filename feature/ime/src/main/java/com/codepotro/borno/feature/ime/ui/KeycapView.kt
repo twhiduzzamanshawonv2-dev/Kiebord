@@ -715,7 +715,7 @@ fun KeycapView(
                 } else {
                     colorScheme.keyForeground.copy(alpha = 0.5f)
                 },
-                fontSize = (badgeFontSize * fontScaleFactor).coerceAtLeast(6.0f).sp,
+                fontSize = (badgeFontSize * fontScaleFactor * KeyLabelStyle.hintSizeScale).coerceAtLeast(6.0f).sp,
                 fontWeight = FontWeight.Normal,
                 fontFamily = KeyLabelStyle.fontFor(activeFlickUp, KiebordTheme.fontFamily),
                 modifier = Modifier
@@ -811,7 +811,7 @@ fun KeycapView(
                     Text(
                         text = actionKeyVisual.customLabel,
                         color = foregroundColor,
-                        fontSize = (13f * fontScaleFactor).coerceAtLeast(8f).sp,
+                        fontSize = (13f * fontScaleFactor * KeyLabelStyle.sizeScale).coerceAtLeast(8f).sp,
                         fontWeight = FontWeight.SemiBold,
                         fontFamily = KiebordTheme.fontFamily,
                         maxLines = 1,
@@ -858,7 +858,7 @@ fun KeycapView(
                     Text(
                         text = spaceLabel,
                         color = foregroundColor,
-                        fontSize = (15.5f * fontScaleFactor).coerceAtLeast(8f).sp,
+                        fontSize = (15.5f * fontScaleFactor * KeyLabelStyle.sizeScale).coerceAtLeast(8f).sp,
                         fontWeight = KeyLabelStyle.labelWeight,
                         fontFamily = KeyLabelStyle.fontFor(spaceLabel, KiebordTheme.fontFamily),
                         maxLines = 1,
@@ -887,7 +887,7 @@ fun KeycapView(
                     if (isBangla) 22.5f else 26f
                 }
                 val rawSize = if (isMultiline) 11.5f else if (key.type == KeyType.SYMBOLS) (if (isBangla) 15f else 17f) else baseCharSize
-                val textSize = (rawSize * fontScaleFactor).coerceAtLeast(8.5f).sp
+                val textSize = (rawSize * fontScaleFactor * KeyLabelStyle.sizeScale).coerceAtLeast(8.5f).sp
                 val isUppercase = displaySymbolLabel.length == 1 && displaySymbolLabel.first().isUpperCase()
                 val verticalShift = if (isUppercase) (1.2f * fontScaleFactor).dp else 0.dp
                 Text(
@@ -992,7 +992,7 @@ fun KeycapView(
                 Text(
                     text = displaySymbolLabel,
                     color = popupFg,
-                    fontSize = (popupFontSize * scaleFactor).coerceIn(18f, 34f).sp,
+                    fontSize = (popupFontSize * scaleFactor * KeyLabelStyle.sizeScale).coerceIn(16f, 44f).sp,
                     fontWeight = KeyLabelStyle.heavier(100),
                     fontFamily = KeyLabelStyle.fontFor(displaySymbolLabel, KiebordTheme.fontFamily),
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,

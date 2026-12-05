@@ -20,6 +20,15 @@ data class KeyFontOption(val id: String, val name: String, val family: FontFamil
 object KeyLabelStyle {
     var weight by mutableIntStateOf(500)
 
+    /** Key label size in percent (100 = Kiebord's normal size). */
+    var sizePercent by mutableIntStateOf(100)
+
+    /** Size of the small hint symbols in key corners, in percent. */
+    var hintSizePercent by mutableIntStateOf(100)
+
+    val sizeScale: Float get() = sizePercent.coerceIn(50, 200) / 100f
+    val hintSizeScale: Float get() = hintSizePercent.coerceIn(50, 200) / 100f
+
     /** Outline around the space bar, independent of every other key border (normal and Chaos Mode). */
     var spaceBarBorder by mutableStateOf(false)
 

@@ -24,6 +24,8 @@ data class KiebordPreferences(
     val toolbarCollapsed: Boolean = false,
     val keyLabelWeight: Int = 500, // 100 (thin) - 900 (black)
     val keyFontEnglish: String = "default",
+    val keyLabelSize: Int = 100, // percent, 60 - 160
+    val keyHintSize: Int = 100, // percent, 60 - 160
     val keyFontBangla: String = "default",
     val chaosKeyBorder: String = CHAOS_BORDER_NONE,
     val chaosContrast: Int = 40, // 0 - 100

@@ -31,6 +31,8 @@ data class KiebordPreferences(
     val chaosRotationStyle: String = CHAOS_ROTATION_UNIQUE,
     val chaosIncludeSpace: Boolean = false,
     val chaosIncludeHints: Boolean = true,
+    val chaosRotateBottomRow: Boolean = false,
+    val chaosSpaceBorder: Boolean = true,
     val showKeyPopups: Boolean = true,
     val showSecondaryKeys: Boolean = true,
     val showGlobeKey: Boolean = true,

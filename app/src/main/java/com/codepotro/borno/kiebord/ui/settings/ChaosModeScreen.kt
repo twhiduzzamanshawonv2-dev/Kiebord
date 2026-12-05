@@ -115,6 +115,8 @@ fun ChaosModeScreen(
     onUpdateVibrance: (Int) -> Unit = {},
     onUpdateIncludeSpace: (Boolean) -> Unit = {},
     onUpdateIncludeHints: (Boolean) -> Unit = {},
+    onUpdateRotateBottomRow: (Boolean) -> Unit = {},
+    onUpdateSpaceBorder: (Boolean) -> Unit = {},
     onResetLook: () -> Unit = {},
     onBack: () -> Unit = {}
 ) {
@@ -168,6 +170,14 @@ fun ChaosModeScreen(
                     selected = preferences.chaosRotationStyle == KiebordPreferences.CHAOS_ROTATION_RANDOM,
                     position = GroupPosition.MIDDLE,
                     onSelect = { onUpdateRotationStyle(KiebordPreferences.CHAOS_ROTATION_RANDOM) }
+                )
+                SettingsToggleItem(
+                    title = "Rotate Bottom Row",
+                    subtitle = if (preferences.chaosRotateBottomRow) "?123, comma, space, period and enter rotate too"
+                    else "?123, comma, space, period and enter stay straight",
+                    checked = preferences.chaosRotateBottomRow,
+                    position = GroupPosition.MIDDLE,
+                    onCheckedChange = onUpdateRotateBottomRow
                 )
                 SettingsNavigationItem(
                     title = "Shuffle",
@@ -280,8 +290,15 @@ fun ChaosModeScreen(
                     title = "Boxes",
                     subtitle = "Soft filled key tiles with an outline",
                     selected = preferences.chaosKeyBorder == KiebordPreferences.CHAOS_BORDER_BOXES,
-                    position = GroupPosition.BOTTOM,
+                    position = GroupPosition.MIDDLE,
                     onSelect = { onUpdateKeyBorder(KiebordPreferences.CHAOS_BORDER_BOXES) }
+                )
+                SettingsToggleItem(
+                    title = "Space Bar Border",
+                    subtitle = "Show the border on the English / বাংলা space bar (set separately from other keys)",
+                    checked = preferences.chaosSpaceBorder,
+                    position = GroupPosition.BOTTOM,
+                    onCheckedChange = onUpdateSpaceBorder
                 )
             }
 

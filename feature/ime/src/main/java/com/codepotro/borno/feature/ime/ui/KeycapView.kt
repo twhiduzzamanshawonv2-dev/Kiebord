@@ -183,15 +183,19 @@ fun KeycapView(
         if (chaosHintsActive) ChaosMode.color(key, rowIndex, keyIndex, keyVisual.foregroundColor, chaosBackground, salt = 99) else null
     }
     // Chaos key borders / boxes apply to every key (space bar included) while Chaos Mode is on
-    val chaosBorderColor = if (chaosConfig.enabled) {
+    val chaosBorderColor = if (chaosConfig.enabled && (key.type != KeyType.SPACE || chaosConfig.spaceBorder)) {
         ChaosMode.borderColor(chaosColor, keyVisual.foregroundColor, colorScheme.containerBackground)
     } else null
-    val chaosBoxFill = if (chaosConfig.enabled && !isPressed) ChaosMode.boxFill(colorScheme.containerBackground) else null
+    val chaosBoxFill = if (chaosConfig.enabled && !isPressed && (key.type != KeyType.SPACE || chaosConfig.spaceBorder)) {
+        ChaosMode.boxFill(colorScheme.containerBackground)
+    } else null
+    // Bottom row (?123 , space . enter) stays straight unless the user chose to rotate it
+    val chaosRotates = chaosActive && (!isBottomRow || chaosConfig.rotateBottomRow)
     val chaosRotation = Modifier.then(
-        if (chaosActive) Modifier.rotate(ChaosMode.rotation(key, rowIndex, keyIndex)) else Modifier
+        if (chaosRotates) Modifier.rotate(ChaosMode.rotation(key, rowIndex, keyIndex)) else Modifier
     )
     val chaosBadgeRotation = Modifier.then(
-        if (chaosHintsActive) Modifier.rotate(ChaosMode.rotation(key, rowIndex, keyIndex, salt = 99)) else Modifier
+        if (chaosHintsActive && chaosRotates) Modifier.rotate(ChaosMode.rotation(key, rowIndex, keyIndex, salt = 99)) else Modifier
     )
     val foregroundColor = chaosColor ?: keyVisual.foregroundColor
     val displaySymbolLabel = key.displayLabel(shiftState)

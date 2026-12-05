@@ -741,6 +741,12 @@ fun KiebordSettingsApp(
                             onUpdateIncludeHints = { enabled ->
                                 scope.launch { preferencesRepo.updateChaosIncludeHints(enabled) }
                             },
+                            onUpdateRotateBottomRow = { enabled ->
+                                scope.launch { preferencesRepo.updateChaosRotateBottomRow(enabled) }
+                            },
+                            onUpdateSpaceBorder = { enabled ->
+                                scope.launch { preferencesRepo.updateChaosSpaceBorder(enabled) }
+                            },
                             onResetLook = {
                                 scope.launch { preferencesRepo.resetChaosLook() }
                             },

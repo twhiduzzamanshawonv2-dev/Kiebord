@@ -178,14 +178,20 @@ fun KeycapView(
     val chaosColor = remember(chaosConfig, chaosActive, key, rowIndex, keyIndex, keyVisual.foregroundColor, chaosBackground) {
         if (chaosActive) ChaosMode.color(key, rowIndex, keyIndex, keyVisual.foregroundColor, chaosBackground) else null
     }
-    val chaosBadgeColor = remember(chaosConfig, chaosActive, key, rowIndex, keyIndex, keyVisual.foregroundColor, chaosBackground) {
-        if (chaosActive) ChaosMode.color(key, rowIndex, keyIndex, keyVisual.foregroundColor, chaosBackground, salt = 99) else null
+    val chaosHintsActive = chaosActive && chaosConfig.includeHints
+    val chaosBadgeColor = remember(chaosConfig, chaosHintsActive, key, rowIndex, keyIndex, keyVisual.foregroundColor, chaosBackground) {
+        if (chaosHintsActive) ChaosMode.color(key, rowIndex, keyIndex, keyVisual.foregroundColor, chaosBackground, salt = 99) else null
     }
+    // Chaos key borders / boxes apply to every key (space bar included) while Chaos Mode is on
+    val chaosBorderColor = if (chaosConfig.enabled) {
+        ChaosMode.borderColor(chaosColor, keyVisual.foregroundColor, colorScheme.containerBackground)
+    } else null
+    val chaosBoxFill = if (chaosConfig.enabled && !isPressed) ChaosMode.boxFill(colorScheme.containerBackground) else null
     val chaosRotation = Modifier.then(
         if (chaosActive) Modifier.rotate(ChaosMode.rotation(key, rowIndex, keyIndex)) else Modifier
     )
     val chaosBadgeRotation = Modifier.then(
-        if (chaosActive) Modifier.rotate(ChaosMode.rotation(key, rowIndex, keyIndex, salt = 99)) else Modifier
+        if (chaosHintsActive) Modifier.rotate(ChaosMode.rotation(key, rowIndex, keyIndex, salt = 99)) else Modifier
     )
     val foregroundColor = chaosColor ?: keyVisual.foregroundColor
     val displaySymbolLabel = key.displayLabel(shiftState)
@@ -647,10 +653,23 @@ fun KeycapView(
                 )
                 .clip(keyShape)
                 .then(
-                    if (bgBrush != null) {
+                    if (chaosBoxFill != null) {
+                        Modifier.background(chaosBoxFill)
+                    } else if (bgBrush != null) {
                         Modifier.background(bgBrush)
                     } else {
                         Modifier.background(activeBackground)
+                    }
+                )
+                .then(
+                    if (chaosBorderColor != null) {
+                        Modifier.border(
+                            width = if (chaosConfig.keyBorder == com.codepotro.borno.data.prefs.KiebordPreferences.CHAOS_BORDER_COLORED) 1.5.dp else 1.dp,
+                            color = chaosBorderColor,
+                            shape = keyShape
+                        )
+                    } else {
+                        Modifier
                     }
                 )
                 .then(
@@ -687,7 +706,7 @@ fun KeycapView(
                 },
                 fontSize = (badgeFontSize * fontScaleFactor).coerceAtLeast(6.0f).sp,
                 fontWeight = FontWeight.Normal,
-                fontFamily = KiebordTheme.fontFamily,
+                fontFamily = KeyLabelStyle.fontFor(activeFlickUp, KiebordTheme.fontFamily),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(top = (2.2f * fontScaleFactor).dp, end = (3.8f * fontScaleFactor).dp)
@@ -830,16 +849,17 @@ fun KeycapView(
                         color = foregroundColor,
                         fontSize = (15.5f * fontScaleFactor).coerceAtLeast(8f).sp,
                         fontWeight = KeyLabelStyle.labelWeight,
-                        fontFamily = KiebordTheme.fontFamily,
+                        fontFamily = KeyLabelStyle.fontFor(spaceLabel, KiebordTheme.fontFamily),
                         maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        modifier = chaosRotation
                     )
                 } else {
                     Icon(
                         imageVector = Icons.Outlined.SpaceBar,
                         contentDescription = "Space",
                         tint = foregroundColor,
-                        modifier = Modifier.size((22 * iconScaleFactor).coerceAtLeast(12f).dp)
+                        modifier = Modifier.size((22 * iconScaleFactor).coerceAtLeast(12f).dp).then(chaosRotation)
                     )
                 }
             }
@@ -864,12 +884,12 @@ fun KeycapView(
                     color = foregroundColor,
                     fontSize = textSize,
                     fontWeight = if (key.type == KeyType.SYMBOLS) KeyLabelStyle.heavier(200) else KeyLabelStyle.labelWeight,
-                    fontFamily = KiebordTheme.fontFamily,
+                    fontFamily = KeyLabelStyle.fontFor(displaySymbolLabel, KiebordTheme.fontFamily),
                     maxLines = if (isMultiline) 2 else 1,
                     softWrap = isMultiline,
                     modifier = (if (verticalShift > 0.dp) Modifier.offset(y = verticalShift) else Modifier).then(chaosRotation),
                     style = androidx.compose.ui.text.TextStyle(
-                        fontFamily = KiebordTheme.fontFamily,
+                        fontFamily = KeyLabelStyle.fontFor(displaySymbolLabel, KiebordTheme.fontFamily),
                         platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false),
                         lineHeight = if (isMultiline) (12f * fontScaleFactor).sp else textSize,
                         lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
@@ -963,7 +983,7 @@ fun KeycapView(
                     color = popupFg,
                     fontSize = (popupFontSize * scaleFactor).coerceIn(18f, 34f).sp,
                     fontWeight = KeyLabelStyle.heavier(100),
-                    fontFamily = KiebordTheme.fontFamily,
+                    fontFamily = KeyLabelStyle.fontFor(displaySymbolLabel, KiebordTheme.fontFamily),
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     style = androidx.compose.ui.text.TextStyle(
                         platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false),

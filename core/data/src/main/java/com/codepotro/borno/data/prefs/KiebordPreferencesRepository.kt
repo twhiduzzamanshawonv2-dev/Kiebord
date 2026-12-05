@@ -50,6 +50,14 @@ class KiebordPreferencesRepository private constructor(private val context: Cont
         val CHAOS_SEED = intPreferencesKey("pref_chaos_seed")
         val TOOLBAR_COLLAPSED = booleanPreferencesKey("pref_toolbar_collapsed")
         val KEY_LABEL_WEIGHT = intPreferencesKey("pref_key_label_weight")
+        val KEY_FONT_ENGLISH = stringPreferencesKey("pref_key_font_english")
+        val KEY_FONT_BANGLA = stringPreferencesKey("pref_key_font_bangla")
+        val CHAOS_KEY_BORDER = stringPreferencesKey("pref_chaos_key_border")
+        val CHAOS_CONTRAST = intPreferencesKey("pref_chaos_contrast")
+        val CHAOS_VIBRANCE = intPreferencesKey("pref_chaos_vibrance")
+        val CHAOS_ROTATION_STYLE = stringPreferencesKey("pref_chaos_rotation_style")
+        val CHAOS_INCLUDE_SPACE = booleanPreferencesKey("pref_chaos_include_space")
+        val CHAOS_INCLUDE_HINTS = booleanPreferencesKey("pref_chaos_include_hints")
         val SHOW_KEY_POPUPS = booleanPreferencesKey("pref_show_key_popups")
         val SHOW_SECONDARY_KEYS = booleanPreferencesKey("pref_show_secondary_keys")
         val SHOW_GLOBE_KEY = booleanPreferencesKey("pref_show_globe_key")
@@ -154,6 +162,14 @@ class KiebordPreferencesRepository private constructor(private val context: Cont
                 chaosSeed = prefs[PreferencesKeys.CHAOS_SEED] ?: 0,
                 toolbarCollapsed = prefs[PreferencesKeys.TOOLBAR_COLLAPSED] ?: false,
                 keyLabelWeight = prefs[PreferencesKeys.KEY_LABEL_WEIGHT] ?: 500,
+                keyFontEnglish = prefs[PreferencesKeys.KEY_FONT_ENGLISH] ?: "default",
+                keyFontBangla = prefs[PreferencesKeys.KEY_FONT_BANGLA] ?: "default",
+                chaosKeyBorder = prefs[PreferencesKeys.CHAOS_KEY_BORDER] ?: KiebordPreferences.CHAOS_BORDER_NONE,
+                chaosContrast = prefs[PreferencesKeys.CHAOS_CONTRAST] ?: 40,
+                chaosVibrance = prefs[PreferencesKeys.CHAOS_VIBRANCE] ?: 60,
+                chaosRotationStyle = prefs[PreferencesKeys.CHAOS_ROTATION_STYLE] ?: KiebordPreferences.CHAOS_ROTATION_UNIQUE,
+                chaosIncludeSpace = prefs[PreferencesKeys.CHAOS_INCLUDE_SPACE] ?: false,
+                chaosIncludeHints = prefs[PreferencesKeys.CHAOS_INCLUDE_HINTS] ?: true,
                 showKeyPopups = prefs[PreferencesKeys.SHOW_KEY_POPUPS] ?: true,
                 showSecondaryKeys = prefs[PreferencesKeys.SHOW_SECONDARY_KEYS] ?: true,
                 showGlobeKey = prefs[PreferencesKeys.SHOW_GLOBE_KEY] ?: true,
@@ -330,7 +346,56 @@ class KiebordPreferencesRepository private constructor(private val context: Cont
     }
 
     suspend fun updateChaosMaxRotation(degrees: Int) {
-        context.kiebordDataStore.edit { it[PreferencesKeys.CHAOS_MAX_ROTATION] = degrees.coerceIn(0, 90) }
+        context.kiebordDataStore.edit { it[PreferencesKeys.CHAOS_MAX_ROTATION] = degrees.coerceIn(0, 360) }
+    }
+
+    suspend fun updateKeyFontEnglish(fontId: String) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.KEY_FONT_ENGLISH] = fontId }
+    }
+
+    suspend fun updateKeyFontBangla(fontId: String) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.KEY_FONT_BANGLA] = fontId }
+    }
+
+    suspend fun updateChaosKeyBorder(style: String) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.CHAOS_KEY_BORDER] = style }
+    }
+
+    suspend fun updateChaosContrast(value: Int) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.CHAOS_CONTRAST] = value.coerceIn(0, 100) }
+    }
+
+    suspend fun updateChaosVibrance(value: Int) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.CHAOS_VIBRANCE] = value.coerceIn(0, 100) }
+    }
+
+    suspend fun updateChaosRotationStyle(style: String) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.CHAOS_ROTATION_STYLE] = style }
+    }
+
+    suspend fun updateChaosIncludeSpace(enabled: Boolean) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.CHAOS_INCLUDE_SPACE] = enabled }
+    }
+
+    suspend fun updateChaosIncludeHints(enabled: Boolean) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.CHAOS_INCLUDE_HINTS] = enabled }
+    }
+
+    /** Puts every Chaos Mode look setting back to its default (keeps Chaos Mode on/off as is). */
+    suspend fun resetChaosLook() {
+        context.kiebordDataStore.edit {
+            it.remove(PreferencesKeys.CHAOS_MAX_ROTATION)
+            it.remove(PreferencesKeys.CHAOS_PALETTE)
+            it.remove(PreferencesKeys.CHAOS_BACKGROUND)
+            it.remove(PreferencesKeys.CHAOS_KEY_COLORS)
+            it.remove(PreferencesKeys.CHAOS_SEED)
+            it.remove(PreferencesKeys.CHAOS_KEY_BORDER)
+            it.remove(PreferencesKeys.CHAOS_CONTRAST)
+            it.remove(PreferencesKeys.CHAOS_VIBRANCE)
+            it.remove(PreferencesKeys.CHAOS_ROTATION_STYLE)
+            it.remove(PreferencesKeys.CHAOS_INCLUDE_SPACE)
+            it.remove(PreferencesKeys.CHAOS_INCLUDE_HINTS)
+        }
     }
 
     suspend fun updateChaosPalette(paletteId: String) {

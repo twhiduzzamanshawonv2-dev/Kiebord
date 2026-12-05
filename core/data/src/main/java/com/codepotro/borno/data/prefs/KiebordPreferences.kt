@@ -23,6 +23,14 @@ data class KiebordPreferences(
     val chaosSeed: Int = 0,
     val toolbarCollapsed: Boolean = false,
     val keyLabelWeight: Int = 500, // 100 (thin) - 900 (black)
+    val keyFontEnglish: String = "default",
+    val keyFontBangla: String = "default",
+    val chaosKeyBorder: String = CHAOS_BORDER_NONE,
+    val chaosContrast: Int = 40, // 0 - 100
+    val chaosVibrance: Int = 60, // 0 - 100, 50 = palette as is
+    val chaosRotationStyle: String = CHAOS_ROTATION_UNIQUE,
+    val chaosIncludeSpace: Boolean = false,
+    val chaosIncludeHints: Boolean = true,
     val showKeyPopups: Boolean = true,
     val showSecondaryKeys: Boolean = true,
     val showGlobeKey: Boolean = true,
@@ -143,6 +151,14 @@ data class KiebordPreferences(
         const val CHAOS_BG_THEME = "theme"
         const val CHAOS_BG_WHITE = "white"
         const val CHAOS_BG_AMOLED = "amoled"
+
+        const val CHAOS_BORDER_NONE = "none"
+        const val CHAOS_BORDER_OUTLINE = "outline"
+        const val CHAOS_BORDER_COLORED = "colored"
+        const val CHAOS_BORDER_BOXES = "boxes"
+
+        const val CHAOS_ROTATION_UNIQUE = "unique"
+        const val CHAOS_ROTATION_RANDOM = "random"
 
         const val THEME_DEFAULT_DARK = "default_dark"
         const val THEME_AMOLED_BLACK = "amoled_black"

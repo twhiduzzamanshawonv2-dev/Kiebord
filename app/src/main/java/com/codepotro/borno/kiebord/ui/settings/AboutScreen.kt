@@ -255,7 +255,7 @@ fun AboutScreen(
             ),
             OpenSourceLib(
                 name = "Key Fonts (Google Fonts)",
-                author = "Poppins, Orbitron, Bungee, Press Start 2P, Pacifico, Lobster, Indie Flower, Hind Siliguri, Baloo Da 2, Tiro Bangla, Noto Serif Bengali, Galada, Atma, Mina authors",
+                author = "Doto (dot-matrix), Poppins, Orbitron, Bungee, Press Start 2P, Pacifico, Lobster, Indie Flower, Hind Siliguri, Baloo Da 2, Tiro Bangla, Noto Serif Bengali, Galada, Atma, Mina authors",
                 license = "SIL Open Font License 1.1 / Apache 2.0 (Special Elite)",
                 description = "Optional fonts for English and Bangla key labels.",
                 url = "https://fonts.google.com"

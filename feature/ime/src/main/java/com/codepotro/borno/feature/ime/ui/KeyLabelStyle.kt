@@ -5,7 +5,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import com.codepotro.borno.feature.ime.R
@@ -48,6 +50,8 @@ object KeyLabelStyle {
         KeyFontOption("serif", "System Serif", FontFamily.Serif),
         KeyFontOption("mono", "Monospace", FontFamily.Monospace),
         KeyFontOption("cursive", "System Cursive", FontFamily.Cursive),
+        KeyFontOption("nothing", "Nothing Dot (round dots)", dotoFamily(rounded = true)),
+        KeyFontOption("nothing_square", "Nothing Dot (square dots)", dotoFamily(rounded = false)),
         KeyFontOption("poppins", "Poppins", FontFamily(Font(R.font.font_en_poppins))),
         KeyFontOption("orbitron", "Orbitron", FontFamily(Font(R.font.font_en_orbitron))),
         KeyFontOption("bungee", "Bungee", FontFamily(Font(R.font.font_en_bungee))),
@@ -69,6 +73,32 @@ object KeyLabelStyle {
         KeyFontOption("atma", "Atma", FontFamily(Font(R.font.font_bn_atma))),
         KeyFontOption("mina", "Mina", FontFamily(Font(R.font.font_bn_mina)))
     )
+
+    /**
+     * Dot-matrix font in the style of Nothing phones (Doto, SIL OFL). It is a variable font, so
+     * every boldness step from the "Key Label Boldness" slider gets real thin/thick dots, and the
+     * ROND axis switches between round and square dots.
+     */
+    @OptIn(ExperimentalTextApi::class)
+    private fun dotoFamily(rounded: Boolean): FontFamily {
+        val roundness = if (rounded) 100f else 0f
+        val weights = listOf(
+            FontWeight.W100, FontWeight.W200, FontWeight.W300, FontWeight.W400, FontWeight.W500,
+            FontWeight.W600, FontWeight.W700, FontWeight.W800, FontWeight.W900
+        )
+        return FontFamily(
+            weights.map { w ->
+                Font(
+                    resId = R.font.font_en_doto,
+                    weight = w,
+                    variationSettings = FontVariation.Settings(
+                        FontVariation.weight(w.weight),
+                        FontVariation.Setting("ROND", roundness)
+                    )
+                )
+            }
+        )
+    }
 
     /**
      * Font for a key label: the user's Bangla font for Bangla text, their English font for

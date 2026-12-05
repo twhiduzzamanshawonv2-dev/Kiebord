@@ -77,8 +77,11 @@ private fun attachHeaderControls(
 
         val context = picker.context
         val density = context.resources.displayMetrics.density
-        val btnSizePx = (38 * density).toInt()
-        val iconPadPx = (8 * density).toInt()
+        // Size the buttons to the category tab row so icons line up with the tabs
+        val headerHeightPx = header.layoutParams?.height?.takeIf { it > 0 }
+        val btnSizePx = (headerHeightPx ?: (40 * density).toInt()).coerceIn((34 * density).toInt(), (44 * density).toInt())
+        val iconPadPx = (9 * density).toInt()
+        val edgeMarginPx = (4 * density).toInt()
 
         val topNavRow = LinearLayout(context).apply {
             tag = "kiebord_emoji_nav"
@@ -88,6 +91,7 @@ private fun attachHeaderControls(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 header.layoutParams?.height ?: ViewGroup.LayoutParams.WRAP_CONTENT
             )
+            setPadding(edgeMarginPx, 0, edgeMarginPx, 0)
         }
 
         val outValue = TypedValue()
@@ -132,18 +136,22 @@ private fun attachHeaderControls(
             setOnClickListener { onOpenSearch() }
         }
 
-        val btnParams = LinearLayout.LayoutParams(btnSizePx, btnSizePx).apply {
+        val backParams = LinearLayout.LayoutParams(btnSizePx, btnSizePx).apply {
             gravity = Gravity.CENTER_VERTICAL
         }
+        val searchParams = LinearLayout.LayoutParams(btnSizePx, btnSizePx).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            marginEnd = edgeMarginPx
+        }
 
-        topNavRow.addView(backBtn, btnParams)
-        topNavRow.addView(searchBtn, btnParams)
+        topNavRow.addView(backBtn, backParams)
+        topNavRow.addView(searchBtn, searchParams)
 
         header.layoutParams = LinearLayout.LayoutParams(
             0,
             ViewGroup.LayoutParams.MATCH_PARENT,
             1f
-        )
+        ).apply { gravity = Gravity.CENTER_VERTICAL }
         topNavRow.addView(header)
 
         parent.addView(topNavRow, headerIdx)
@@ -246,8 +254,9 @@ fun EmojiPanelView(
             // Standard emoji cell is ~38-42dp wide.
             // In portrait (~360-412dp), this yields 9-10 columns.
             // In landscape (~700-1000dp), this yields 17-25 columns, keeping emojis at normal size!
+            // Leave room for the 4dp side padding so cells stay square and evenly spaced
             val calculatedColumns = remember(totalWidthDp) {
-                (totalWidthDp / 40.dp).toInt().coerceIn(9, 25)
+                ((totalWidthDp - 8.dp) / 40.dp).toInt().coerceIn(8, 25)
             }
 
             AndroidView(
@@ -280,6 +289,8 @@ fun EmojiPanelView(
                 modifier = Modifier
                     .fillMaxWidth()
                     .fillMaxHeight()
+                    .padding(horizontal = 4.dp)
+                    .padding(top = 2.dp)
             )
         }
 
@@ -312,11 +323,14 @@ fun EmojiPanelView(
         val abcFg = abcVisual.foregroundColor
         val deleteFg = deleteVisual.foregroundColor
 
+        // Same vertical inset for all three keys so their tops and bottoms line up
+        val bottomKeyVerticalPadding = if (showKeyBorders) 4.dp else 6.dp
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
-                .padding(horizontal = 3.dp, vertical = 2.dp),
+                .height(50.dp)
+                .padding(horizontal = 4.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // "ABC" return key (left)
@@ -325,12 +339,12 @@ fun EmojiPanelView(
                 onClick = onClose,
                 baseBackground = abcVisual.backgroundColor,
                 keyShape = abcShape,
-                verticalPadding = if (showKeyBorders) 3.dp else 6.dp,
+                verticalPadding = bottomKeyVerticalPadding,
                 showShadow = showKeyBorders,
                 colorScheme = colorScheme,
                 borderColor = abcVisual.strokeColor,
                 borderWidth = abcVisual.strokeWidthDp,
-                modifier = Modifier.width(64.dp)
+                modifier = Modifier.width(68.dp)
             ) {
                 Text(
                     text = "ABC",
@@ -346,7 +360,7 @@ fun EmojiPanelView(
                 onClick = onSpace,
                 baseBackground = spaceVisual.backgroundColor,
                 keyShape = spaceShape,
-                verticalPadding = if (showKeyBorders) 3.dp else 6.dp,
+                verticalPadding = bottomKeyVerticalPadding,
                 showShadow = showKeyBorders,
                 colorScheme = colorScheme,
                 borderColor = spaceVisual.strokeColor,
@@ -360,12 +374,12 @@ fun EmojiPanelView(
                 onClick = onDelete,
                 baseBackground = deleteVisual.backgroundColor,
                 keyShape = deleteShape,
-                verticalPadding = 3.dp,
+                verticalPadding = bottomKeyVerticalPadding,
                 showShadow = showKeyBorders,
                 colorScheme = colorScheme,
                 borderColor = deleteVisual.strokeColor,
                 borderWidth = deleteVisual.strokeWidthDp,
-                modifier = Modifier.width(64.dp)
+                modifier = Modifier.width(68.dp)
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.Backspace,

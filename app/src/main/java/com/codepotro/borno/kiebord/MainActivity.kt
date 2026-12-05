@@ -126,9 +126,13 @@ class MainActivity : ComponentActivity() {
 
             val chaosConfig = com.codepotro.borno.feature.ime.ui.ChaosConfig.from(preferences)
             val keyLabelWeight = preferences.keyLabelWeight
+            val keyFontEnglish = preferences.keyFontEnglish
+            val keyFontBangla = preferences.keyFontBangla
             androidx.compose.runtime.SideEffect {
                 com.codepotro.borno.feature.ime.ui.ChaosMode.config = chaosConfig
                 com.codepotro.borno.feature.ime.ui.KeyLabelStyle.weight = keyLabelWeight
+                com.codepotro.borno.feature.ime.ui.KeyLabelStyle.englishFontId = keyFontEnglish
+                com.codepotro.borno.feature.ime.ui.KeyLabelStyle.banglaFontId = keyFontBangla
             }
 
             val isDark = isSystemInDarkTheme()
@@ -648,6 +652,9 @@ fun KiebordSettingsApp(
                             onUpdateKeyLabelWeight = { weight ->
                                 scope.launch { preferencesRepo.updateKeyLabelWeight(weight) }
                             },
+                            onOpenKeyFonts = {
+                                navigateTo(SettingsScreen.KeyFonts)
+                            },
                             onOpenChaosMode = {
                                 navigateTo(SettingsScreen.ChaosMode)
                             },
@@ -720,6 +727,40 @@ fun KiebordSettingsApp(
                             },
                             onOpenKeyColors = {
                                 navigateTo(SettingsScreen.ChaosKeyColors)
+                            },
+                            onUpdateRotationStyle = { style ->
+                                scope.launch { preferencesRepo.updateChaosRotationStyle(style) }
+                            },
+                            onUpdateKeyBorder = { style ->
+                                scope.launch { preferencesRepo.updateChaosKeyBorder(style) }
+                            },
+                            onUpdateContrast = { value ->
+                                scope.launch { preferencesRepo.updateChaosContrast(value) }
+                            },
+                            onUpdateVibrance = { value ->
+                                scope.launch { preferencesRepo.updateChaosVibrance(value) }
+                            },
+                            onUpdateIncludeSpace = { enabled ->
+                                scope.launch { preferencesRepo.updateChaosIncludeSpace(enabled) }
+                            },
+                            onUpdateIncludeHints = { enabled ->
+                                scope.launch { preferencesRepo.updateChaosIncludeHints(enabled) }
+                            },
+                            onResetLook = {
+                                scope.launch { preferencesRepo.resetChaosLook() }
+                            },
+                            onBack = navigateBack
+                        )
+                    }
+
+                    is SettingsScreen.KeyFonts -> {
+                        com.codepotro.borno.kiebord.ui.settings.KeyFontsScreen(
+                            preferences = preferences,
+                            onUpdateEnglishFont = { fontId ->
+                                scope.launch { preferencesRepo.updateKeyFontEnglish(fontId) }
+                            },
+                            onUpdateBanglaFont = { fontId ->
+                                scope.launch { preferencesRepo.updateKeyFontBangla(fontId) }
                             },
                             onBack = navigateBack
                         )

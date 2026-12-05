@@ -56,6 +56,7 @@ fun PreferencesScreen(
     onUpdateShowKeyPopups: (Boolean) -> Unit,
     onOpenChaosMode: () -> Unit = {},
     onUpdateKeyLabelWeight: (Int) -> Unit = {},
+    onOpenKeyFonts: () -> Unit = {},
     onUpdateShowSecondaryKeys: (Boolean) -> Unit = {},
     onUpdateShowGlobeKey: (Boolean) -> Unit = {},
     onUpdateShowEmojiKey: (Boolean) -> Unit = {},
@@ -282,6 +283,15 @@ fun PreferencesScreen(
                 valueLabel = com.codepotro.borno.feature.ime.ui.KeyLabelStyle.nameFor(preferences.keyLabelWeight),
                 position = GroupPosition.MIDDLE,
                 onValueChange = { onUpdateKeyLabelWeight(Math.round(it / 100f).coerceIn(1, 9) * 100) }
+            )
+
+            SettingsNavigationItem(
+                title = "Key Fonts",
+                subtitle = "English: " + (com.codepotro.borno.feature.ime.ui.KeyLabelStyle.englishFonts.firstOrNull { it.id == preferences.keyFontEnglish }?.name ?: "Theme Default") +
+                    " · Bangla: " + (com.codepotro.borno.feature.ime.ui.KeyLabelStyle.banglaFonts.firstOrNull { it.id == preferences.keyFontBangla }?.name ?: "Theme Default"),
+                position = GroupPosition.MIDDLE,
+                showChevron = true,
+                onClick = onOpenKeyFonts
             )
 
             SettingsNavigationItem(

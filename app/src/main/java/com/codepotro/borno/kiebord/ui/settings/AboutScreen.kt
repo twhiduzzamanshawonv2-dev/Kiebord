@@ -30,6 +30,8 @@ import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Coffee
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Policy
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -54,9 +56,13 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import com.codepotro.borno.kiebord.R
 
-private const val GITHUB_REPO_URL = "https://github.com/JayedAhsan/Kiebord"
-private const val GITHUB_ISSUES_URL = "https://github.com/JayedAhsan/Kiebord/issues"
-private const val SUPPORT_URL = "https://jayed.me/support-kiebord"
+private const val AUTHOR_NAME = "Twhiduzzaman Shawon"
+private const val AUTHOR_GITHUB_URL = "https://github.com/imshawooon"
+private const val AUTHOR_FACEBOOK_URL = "https://www.facebook.com/imshawooon"
+private const val AUTHOR_LINKEDIN_URL = "https://www.linkedin.com/in/imshawooon"
+private const val GITHUB_REPO_URL = "https://github.com/twhiduzzamanshawonv2-dev/Kiebord"
+private const val GITHUB_ISSUES_URL = "https://github.com/twhiduzzamanshawonv2-dev/Kiebord/issues"
+private const val ORIGINAL_PROJECT_URL = "https://github.com/JayedAhsan/Kiebord"
 
 private data class OpenSourceLib(
     val name: String,
@@ -248,6 +254,13 @@ fun AboutScreen(
                 url = "https://github.com/KhiproTeam/khipro-mim-touchscreen"
             ),
             OpenSourceLib(
+                name = "Key Fonts (Google Fonts)",
+                author = "Poppins, Orbitron, Bungee, Press Start 2P, Pacifico, Lobster, Indie Flower, Hind Siliguri, Baloo Da 2, Tiro Bangla, Noto Serif Bengali, Galada, Atma, Mina authors",
+                license = "SIL Open Font License 1.1 / Apache 2.0 (Special Elite)",
+                description = "Optional fonts for English and Bangla key labels.",
+                url = "https://fonts.google.com"
+            ),
+            OpenSourceLib(
                 name = "BornoTSF & Bangla Layout Standards",
                 author = "Jayed Ahsan Saad / Open Source Community",
                 license = "GPL 3.0 / Open Standard",
@@ -367,11 +380,11 @@ fun AboutScreen(
 
         SettingsGroup {
             SettingsNavigationItem(
-                title = "Maintainer",
-                subtitle = "Jayed Ahsan Saad (Codepotro)",
+                title = "Author",
+                subtitle = AUTHOR_NAME,
                 icon = Icons.Outlined.Person,
                 position = GroupPosition.TOP,
-                onClick = { openUrl(context, "https://jayed.me") }
+                onClick = { openUrl(context, AUTHOR_GITHUB_URL) }
             )
 
             SettingsNavigationItem(
@@ -386,8 +399,45 @@ fun AboutScreen(
                 title = "Open Source Licenses",
                 subtitle = "Third-party libraries, tools & notices",
                 icon = Icons.Outlined.Code,
-                position = GroupPosition.BOTTOM,
+                position = GroupPosition.MIDDLE,
                 onClick = { showLicensesDialog = true }
+            )
+
+            // GPL v3 requires modified versions to say what they are based on
+            SettingsNavigationItem(
+                title = "Based On",
+                subtitle = "Kiebord by Jayed Ahsan Saad (GPL v3)",
+                icon = Icons.Outlined.Policy,
+                position = GroupPosition.BOTTOM,
+                onClick = { openUrl(context, ORIGINAL_PROJECT_URL) }
+            )
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        SettingsCategoryHeader(title = "Connect with $AUTHOR_NAME")
+
+        SettingsGroup {
+            SettingsNavigationItem(
+                title = "GitHub",
+                subtitle = "github.com/imshawooon",
+                icon = Icons.Outlined.Code,
+                position = GroupPosition.TOP,
+                onClick = { openUrl(context, AUTHOR_GITHUB_URL) }
+            )
+            SettingsNavigationItem(
+                title = "Facebook",
+                subtitle = "facebook.com/imshawooon",
+                icon = Icons.Outlined.Groups,
+                position = GroupPosition.MIDDLE,
+                onClick = { openUrl(context, AUTHOR_FACEBOOK_URL) }
+            )
+            SettingsNavigationItem(
+                title = "LinkedIn",
+                subtitle = "linkedin.com/in/imshawooon",
+                icon = Icons.Outlined.Work,
+                position = GroupPosition.BOTTOM,
+                onClick = { openUrl(context, AUTHOR_LINKEDIN_URL) }
             )
         }
 
@@ -419,13 +469,13 @@ fun AboutScreen(
                 onClick = { openUrl(context, GITHUB_ISSUES_URL) }
             )
 
-            // Support button with warm golden yellow branding
+            // Author profile button with warm golden yellow branding
             AboutCircularButton(
-                icon = Icons.Outlined.Coffee,
-                label = "Support",
+                icon = Icons.Outlined.Person,
+                label = "Author",
                 containerColor = Color(0xFFFFAF02),
                 contentColor = Color(0xFF1F1200),
-                onClick = { openUrl(context, SUPPORT_URL) }
+                onClick = { openUrl(context, AUTHOR_GITHUB_URL) }
             )
         }
 

@@ -51,7 +51,7 @@ import com.codepotro.borno.theme.ThemeRepository
 
 /** Keyboard preview that shows the current Chaos Mode look. */
 @Composable
-private fun ChaosKeyboardPreview(
+internal fun ChaosKeyboardPreview(
     preferences: KiebordPreferences,
     layout: KeyboardLayoutDef = PredefinedLayouts.EnglishQwerty,
     interactive: Boolean = false,
@@ -109,6 +109,13 @@ fun ChaosModeScreen(
     onUpdateBackground: (String) -> Unit,
     onShuffle: () -> Unit,
     onOpenKeyColors: () -> Unit,
+    onUpdateRotationStyle: (String) -> Unit = {},
+    onUpdateKeyBorder: (String) -> Unit = {},
+    onUpdateContrast: (Int) -> Unit = {},
+    onUpdateVibrance: (Int) -> Unit = {},
+    onUpdateIncludeSpace: (Boolean) -> Unit = {},
+    onUpdateIncludeHints: (Boolean) -> Unit = {},
+    onResetLook: () -> Unit = {},
     onBack: () -> Unit = {}
 ) {
     val scrollState = rememberScrollState()
@@ -134,91 +141,184 @@ fun ChaosModeScreen(
         }
 
         if (preferences.chaosMode) {
+            Spacer(modifier = Modifier.height(8.dp))
+            SettingsCategoryHeader(title = "Rotation")
 
-        Spacer(modifier = Modifier.height(8.dp))
-        SettingsCategoryHeader(title = "Tilt")
-
-        SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
-            SettingsSliderItem(
-                title = "Maximum Tilt",
-                subtitle = "How far each key label can be rotated (0° = no tilt)",
-                value = preferences.chaosMaxRotation.toFloat(),
-                valueRange = 0f..90f,
-                steps = 17,
-                valueLabel = "${preferences.chaosMaxRotation}°",
-                position = GroupPosition.TOP,
-                onValueChange = { onUpdateMaxRotation(it.toInt()) }
-            )
-            SettingsNavigationItem(
-                title = "Shuffle",
-                subtitle = "Pick a new random mix of colors and tilts",
-                position = GroupPosition.BOTTOM,
-                onClick = onShuffle
-            )
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-        SettingsCategoryHeader(title = "Color Set")
-
-        SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
-            val palettes = ChaosMode.palettes
-            palettes.forEachIndexed { index, palette ->
-                val position = when (index) {
-                    0 -> GroupPosition.TOP
-                    palettes.lastIndex -> GroupPosition.BOTTOM
-                    else -> GroupPosition.MIDDLE
-                }
-                ChaosPaletteOption(
-                    name = palette.name,
-                    swatches = palette.colors,
-                    selected = preferences.chaosPalette == palette.id,
-                    position = position,
-                    onSelect = { onUpdatePalette(palette.id) }
+            SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
+                SettingsSliderItem(
+                    title = "Maximum Rotation",
+                    subtitle = "Keys turn up to this many degrees either way (0° = straight, 360° = any direction)",
+                    value = preferences.chaosMaxRotation.toFloat(),
+                    valueRange = 0f..360f,
+                    steps = 71,
+                    valueLabel = "${preferences.chaosMaxRotation}°",
+                    position = GroupPosition.TOP,
+                    onValueChange = { onUpdateMaxRotation(Math.round(it / 5f) * 5) }
+                )
+                SettingsRadioOption(
+                    title = "Every Key Different",
+                    subtitle = "No two keys share the same angle",
+                    selected = preferences.chaosRotationStyle != KiebordPreferences.CHAOS_ROTATION_RANDOM,
+                    position = GroupPosition.MIDDLE,
+                    onSelect = { onUpdateRotationStyle(KiebordPreferences.CHAOS_ROTATION_UNIQUE) }
+                )
+                SettingsRadioOption(
+                    title = "Fully Random",
+                    subtitle = "Each key picks its own angle; some may look alike",
+                    selected = preferences.chaosRotationStyle == KiebordPreferences.CHAOS_ROTATION_RANDOM,
+                    position = GroupPosition.MIDDLE,
+                    onSelect = { onUpdateRotationStyle(KiebordPreferences.CHAOS_ROTATION_RANDOM) }
+                )
+                SettingsNavigationItem(
+                    title = "Shuffle",
+                    subtitle = "Pick a new random mix of colors and angles",
+                    position = GroupPosition.BOTTOM,
+                    onClick = onShuffle
                 )
             }
-        }
 
-        Spacer(modifier = Modifier.height(8.dp))
-        SettingsCategoryHeader(title = "Background")
+            Spacer(modifier = Modifier.height(8.dp))
+            SettingsCategoryHeader(title = "Colors")
 
-        SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
-            SettingsRadioOption(
-                title = "Current Theme",
-                subtitle = "Keep your selected keyboard theme",
-                selected = preferences.chaosBackground == KiebordPreferences.CHAOS_BG_THEME,
-                position = GroupPosition.TOP,
-                onSelect = { onUpdateBackground(KiebordPreferences.CHAOS_BG_THEME) }
-            )
-            SettingsRadioOption(
-                title = "White",
-                subtitle = "Plain white keyboard, no key boxes",
-                selected = preferences.chaosBackground == KiebordPreferences.CHAOS_BG_WHITE,
-                position = GroupPosition.MIDDLE,
-                onSelect = { onUpdateBackground(KiebordPreferences.CHAOS_BG_WHITE) }
-            )
-            SettingsRadioOption(
-                title = "AMOLED Black",
-                subtitle = "Pure black keyboard, no key boxes",
-                selected = preferences.chaosBackground == KiebordPreferences.CHAOS_BG_AMOLED,
-                position = GroupPosition.BOTTOM,
-                onSelect = { onUpdateBackground(KiebordPreferences.CHAOS_BG_AMOLED) }
-            )
-        }
+            SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
+                SettingsSliderItem(
+                    title = "Vibrance",
+                    subtitle = "Lower = softer colors, higher = brighter, punchier colors",
+                    value = preferences.chaosVibrance.toFloat(),
+                    valueRange = 0f..100f,
+                    steps = 19,
+                    valueLabel = "${preferences.chaosVibrance}%",
+                    position = GroupPosition.TOP,
+                    onValueChange = { onUpdateVibrance(Math.round(it / 5f) * 5) }
+                )
+                SettingsSliderItem(
+                    title = "Contrast",
+                    subtitle = "How strongly colors are pushed away from the background so they stay readable",
+                    value = preferences.chaosContrast.toFloat(),
+                    valueRange = 0f..100f,
+                    steps = 19,
+                    valueLabel = if (preferences.chaosContrast == 0) "Off" else "${preferences.chaosContrast}%",
+                    position = GroupPosition.BOTTOM,
+                    onValueChange = { onUpdateContrast(Math.round(it / 5f) * 5) }
+                )
+            }
 
-        Spacer(modifier = Modifier.height(8.dp))
-        SettingsCategoryHeader(title = "Per-Key Colors")
+            Spacer(modifier = Modifier.height(8.dp))
+            SettingsCategoryHeader(title = "Color Set")
 
-        SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
-            val count = preferences.chaosKeyColors.size
-            SettingsNavigationItem(
-                title = "Customize Key Colors",
-                subtitle = if (count == 0) "Tap any key to give it your own color"
-                else "$count key${if (count == 1) "" else "s"} with a custom color",
-                position = GroupPosition.ALONE,
-                showChevron = true,
-                onClick = onOpenKeyColors
-            )
-        }
+            SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
+                val palettes = ChaosMode.palettes
+                palettes.forEachIndexed { index, palette ->
+                    val position = when (index) {
+                        0 -> GroupPosition.TOP
+                        palettes.lastIndex -> GroupPosition.BOTTOM
+                        else -> GroupPosition.MIDDLE
+                    }
+                    ChaosPaletteOption(
+                        name = palette.name,
+                        swatches = palette.colors,
+                        selected = preferences.chaosPalette == palette.id,
+                        position = position,
+                        onSelect = { onUpdatePalette(palette.id) }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            SettingsCategoryHeader(title = "Background")
+
+            SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
+                SettingsRadioOption(
+                    title = "Current Theme",
+                    subtitle = "Keep your selected keyboard theme",
+                    selected = preferences.chaosBackground == KiebordPreferences.CHAOS_BG_THEME,
+                    position = GroupPosition.TOP,
+                    onSelect = { onUpdateBackground(KiebordPreferences.CHAOS_BG_THEME) }
+                )
+                SettingsRadioOption(
+                    title = "White",
+                    subtitle = "Plain white keyboard",
+                    selected = preferences.chaosBackground == KiebordPreferences.CHAOS_BG_WHITE,
+                    position = GroupPosition.MIDDLE,
+                    onSelect = { onUpdateBackground(KiebordPreferences.CHAOS_BG_WHITE) }
+                )
+                SettingsRadioOption(
+                    title = "AMOLED Black",
+                    subtitle = "Pure black keyboard, saves battery on OLED screens",
+                    selected = preferences.chaosBackground == KiebordPreferences.CHAOS_BG_AMOLED,
+                    position = GroupPosition.BOTTOM,
+                    onSelect = { onUpdateBackground(KiebordPreferences.CHAOS_BG_AMOLED) }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            SettingsCategoryHeader(title = "Key Borders")
+
+            SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
+                SettingsRadioOption(
+                    title = "None",
+                    subtitle = "Floating letters, no key outlines",
+                    selected = preferences.chaosKeyBorder == KiebordPreferences.CHAOS_BORDER_NONE,
+                    position = GroupPosition.TOP,
+                    onSelect = { onUpdateKeyBorder(KiebordPreferences.CHAOS_BORDER_NONE) }
+                )
+                SettingsRadioOption(
+                    title = "Outline",
+                    subtitle = "Thin neutral outline around every key",
+                    selected = preferences.chaosKeyBorder == KiebordPreferences.CHAOS_BORDER_OUTLINE,
+                    position = GroupPosition.MIDDLE,
+                    onSelect = { onUpdateKeyBorder(KiebordPreferences.CHAOS_BORDER_OUTLINE) }
+                )
+                SettingsRadioOption(
+                    title = "Colored Outline",
+                    subtitle = "Each key's outline matches its letter color",
+                    selected = preferences.chaosKeyBorder == KiebordPreferences.CHAOS_BORDER_COLORED,
+                    position = GroupPosition.MIDDLE,
+                    onSelect = { onUpdateKeyBorder(KiebordPreferences.CHAOS_BORDER_COLORED) }
+                )
+                SettingsRadioOption(
+                    title = "Boxes",
+                    subtitle = "Soft filled key tiles with an outline",
+                    selected = preferences.chaosKeyBorder == KiebordPreferences.CHAOS_BORDER_BOXES,
+                    position = GroupPosition.BOTTOM,
+                    onSelect = { onUpdateKeyBorder(KiebordPreferences.CHAOS_BORDER_BOXES) }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            SettingsCategoryHeader(title = "More")
+
+            SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
+                val count = preferences.chaosKeyColors.size
+                SettingsNavigationItem(
+                    title = "Customize Key Colors",
+                    subtitle = if (count == 0) "Tap any key to give it your own color"
+                    else "$count key${if (count == 1) "" else "s"} with a custom color",
+                    position = GroupPosition.TOP,
+                    showChevron = true,
+                    onClick = onOpenKeyColors
+                )
+                SettingsToggleItem(
+                    title = "Include Space Bar",
+                    subtitle = "Color and rotate the space bar label too",
+                    checked = preferences.chaosIncludeSpace,
+                    position = GroupPosition.MIDDLE,
+                    onCheckedChange = onUpdateIncludeSpace
+                )
+                SettingsToggleItem(
+                    title = "Include Hint Symbols",
+                    subtitle = "Color and rotate the small symbols in key corners",
+                    checked = preferences.chaosIncludeHints,
+                    position = GroupPosition.MIDDLE,
+                    onCheckedChange = onUpdateIncludeHints
+                )
+                SettingsNavigationItem(
+                    title = "Reset Chaos Look",
+                    subtitle = "Put rotation, colors, borders and key colors back to default",
+                    position = GroupPosition.BOTTOM,
+                    onClick = onResetLook
+                )
+            }
         }
     }
 }
@@ -444,4 +544,144 @@ private fun ChaosColorPickerDialog(
             }
         }
     )
+}
+
+@Composable
+fun KeyFontsScreen(
+    preferences: KiebordPreferences,
+    onUpdateEnglishFont: (String) -> Unit,
+    onUpdateBanglaFont: (String) -> Unit,
+    onBack: () -> Unit = {}
+) {
+    val scrollState = rememberScrollState()
+    var previewBangla by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(scrollState)
+            .padding(bottom = 32.dp)
+    ) {
+        Spacer(modifier = Modifier.height(8.dp))
+        ChaosKeyboardPreview(
+            preferences = preferences,
+            layout = if (previewBangla) PredefinedLayouts.BengaliBorno else PredefinedLayouts.EnglishQwerty
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FontPreviewChip("English preview", selected = !previewBangla) { previewBangla = false }
+            FontPreviewChip("বাংলা preview", selected = previewBangla) { previewBangla = true }
+        }
+
+        SettingsCategoryHeader(title = "English Keys")
+        SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
+            val fonts = com.codepotro.borno.feature.ime.ui.KeyLabelStyle.englishFonts
+            fonts.forEachIndexed { index, font ->
+                KeyFontOptionRow(
+                    name = font.name,
+                    sample = "Aa Bb Qq 123",
+                    family = font.family,
+                    selected = preferences.keyFontEnglish == font.id,
+                    position = groupPositionFor(index, fonts.lastIndex),
+                    onSelect = {
+                        previewBangla = false
+                        onUpdateEnglishFont(font.id)
+                    }
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+        SettingsCategoryHeader(title = "Bangla Keys")
+        SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
+            val fonts = com.codepotro.borno.feature.ime.ui.KeyLabelStyle.banglaFonts
+            fonts.forEachIndexed { index, font ->
+                KeyFontOptionRow(
+                    name = font.name,
+                    sample = "অ আ ক খ ৎ ১২৩",
+                    family = font.family,
+                    selected = preferences.keyFontBangla == font.id,
+                    position = groupPositionFor(index, fonts.lastIndex),
+                    onSelect = {
+                        previewBangla = true
+                        onUpdateBanglaFont(font.id)
+                    }
+                )
+            }
+        }
+    }
+}
+
+private fun groupPositionFor(index: Int, lastIndex: Int): GroupPosition = when {
+    lastIndex == 0 -> GroupPosition.ALONE
+    index == 0 -> GroupPosition.TOP
+    index == lastIndex -> GroupPosition.BOTTOM
+    else -> GroupPosition.MIDDLE
+}
+
+@Composable
+private fun FontPreviewChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    val colors = LocalSettingsColors.current
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (selected) colors.accent else colors.cardBackground)
+            .border(1.dp, colors.cardBorder, RoundedCornerShape(50))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+    ) {
+        Text(
+            text = label,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = if (selected) (if (colors.isDark) Color(0xFF0F141C) else Color.White) else colors.textPrimary
+        )
+    }
+}
+
+@Composable
+private fun KeyFontOptionRow(
+    name: String,
+    sample: String,
+    family: androidx.compose.ui.text.font.FontFamily?,
+    selected: Boolean,
+    position: GroupPosition,
+    onSelect: () -> Unit
+) {
+    val colors = LocalSettingsColors.current
+    val shape = remember(position) { getGroupItemShape(position) }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(colors.cardBackground)
+            .clickable(onClick = onSelect)
+            .padding(horizontal = 18.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = name, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = colors.textPrimary)
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = sample,
+                fontSize = 20.sp,
+                fontFamily = family,
+                color = colors.textSecondary,
+                maxLines = 1
+            )
+        }
+        Box(
+            modifier = Modifier
+                .size(22.dp)
+                .clip(CircleShape)
+                .border(2.dp, if (selected) colors.accent else colors.textSecondary, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            if (selected) {
+                Box(modifier = Modifier.size(11.dp).clip(CircleShape).background(colors.accent))
+            }
+        }
+    }
 }

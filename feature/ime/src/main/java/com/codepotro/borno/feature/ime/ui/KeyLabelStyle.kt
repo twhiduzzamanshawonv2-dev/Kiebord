@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -18,6 +19,13 @@ data class KeyFontOption(val id: String, val name: String, val family: FontFamil
  */
 object KeyLabelStyle {
     var weight by mutableIntStateOf(500)
+
+    /** Outline around the space bar, independent of every other key border (normal and Chaos Mode). */
+    var spaceBarBorder by mutableStateOf(false)
+
+    fun spaceBarBorderColor(background: androidx.compose.ui.graphics.Color): androidx.compose.ui.graphics.Color =
+        if (background.luminance() < 0.5f) androidx.compose.ui.graphics.Color(0x73FFFFFF)
+        else androidx.compose.ui.graphics.Color(0x59000000)
 
     /** Chosen font ids for English (Latin) and Bangla key labels. */
     var englishFontId by mutableStateOf(DEFAULT_FONT)

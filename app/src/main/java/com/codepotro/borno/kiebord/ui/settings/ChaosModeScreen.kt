@@ -295,8 +295,8 @@ fun ChaosModeScreen(
                 )
                 SettingsToggleItem(
                     title = "Space Bar Border",
-                    subtitle = "Show the border on the English / বাংলা space bar (set separately from other keys)",
-                    checked = preferences.chaosSpaceBorder,
+                    subtitle = "Outline the English / বাংলা space bar, even if other keys have no border. Same switch as in Preferences",
+                    checked = preferences.spaceBarBorder,
                     position = GroupPosition.BOTTOM,
                     onCheckedChange = onUpdateSpaceBorder
                 )

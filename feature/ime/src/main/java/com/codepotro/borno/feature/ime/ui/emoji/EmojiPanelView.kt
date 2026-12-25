@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -279,22 +280,14 @@ fun EmojiPanelView(
             val gridStartPaddingPx = (fullWidthPx - calculatedColumns * cellPx).coerceAtLeast(0)
             emojiGapHolder[0] = emojiGapPx
 
-            fun applyGridPadding(picker: EmojiPickerView) {
-                picker.findViewById<ViewGroup>(
-                    androidx.emoji2.emojipicker.R.id.emoji_picker_body
-                )?.apply {
-                    if (paddingLeft != gridStartPaddingPx || paddingRight != 0) {
-                        setPadding(gridStartPaddingPx, paddingTop, 0, paddingBottom)
-                    }
-                    clipToPadding = false
-                }
-            }
+            // The picker is given exactly columns x cell of width, so every cell is exactly
+            // (emoji + gap) and each emoji is drawn at its real size, with smooth edges.
+            val gridWidthPx = calculatedColumns * cellPx
 
             AndroidView(
                 factory = {
                     EmojiPickerView(themedContext).apply {
                         isHapticFeedbackEnabled = true
-                        applyGridPadding(this)
                         emojiGridColumns = calculatedColumns
                         setOnEmojiPickedListener { item ->
                             onEmojiSelected(item.emoji)
@@ -313,16 +306,24 @@ fun EmojiPanelView(
                     }
                 },
                 update = { picker ->
-                    applyGridPadding(picker)
                     if (picker.emojiGridColumns != calculatedColumns) {
                         picker.emojiGridColumns = calculatedColumns
                     }
                     attachHeaderControls(picker, onClose, onOpenSearch, colorScheme)
                 },
                 modifier = Modifier
-                    .fillMaxWidth()
                     .fillMaxHeight()
                     .padding(top = 2.dp)
+                    .layout { measurable, constraints ->
+                        val width = gridWidthPx.coerceAtMost(constraints.maxWidth)
+                        val placeable = measurable.measure(
+                            androidx.compose.ui.unit.Constraints.fixed(width, constraints.maxHeight)
+                        )
+                        // the small left-over width goes on the left; each cell's gap is on its right
+                        layout(constraints.maxWidth, placeable.height) {
+                            placeable.place(gridStartPaddingPx, 0)
+                        }
+                    }
             )
         }
 

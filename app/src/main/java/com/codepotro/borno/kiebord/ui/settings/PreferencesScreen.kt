@@ -57,6 +57,7 @@ fun PreferencesScreen(
     onOpenChaosMode: () -> Unit = {},
     onUpdateKeyLabelWeight: (Int) -> Unit = {},
     onOpenKeyFonts: () -> Unit = {},
+    onOpenEmojiStyle: () -> Unit = {},
     onUpdateSpaceBarBorder: (Boolean) -> Unit = {},
     onUpdateKeyLabelSize: (Int) -> Unit = {},
     onUpdateKeyHintSize: (Int) -> Unit = {},
@@ -316,6 +317,14 @@ fun PreferencesScreen(
                 checked = preferences.spaceBarBorder,
                 position = GroupPosition.MIDDLE,
                 onCheckedChange = onUpdateSpaceBarBorder
+            )
+
+            SettingsNavigationItem(
+                title = "Emoji Style",
+                subtitle = com.codepotro.borno.feature.ime.ui.emoji.EmojiFontManager.styleFor(preferences.emojiStyle).name,
+                position = GroupPosition.MIDDLE,
+                showChevron = true,
+                onClick = onOpenEmojiStyle
             )
 
             SettingsNavigationItem(

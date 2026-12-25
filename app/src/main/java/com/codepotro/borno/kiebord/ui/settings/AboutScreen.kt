@@ -254,6 +254,13 @@ fun AboutScreen(
                 url = "https://github.com/KhiproTeam/khipro-mim-touchscreen"
             ),
             OpenSourceLib(
+                name = "Emoji Styles",
+                author = "Noto Emoji and Noto 3D Emoji by Google",
+                license = "OFL 1.1 / Apache 2.0",
+                description = "Optional emoji designs for the keyboard, rebuilt as EmojiCompat fonts.",
+                url = "https://github.com/googlefonts/noto-emoji"
+            ),
+            OpenSourceLib(
                 name = "Key Fonts (Google Fonts)",
                 author = "Doto (dot-matrix), Poppins, Orbitron, Bungee, Press Start 2P, Pacifico, Lobster, Indie Flower, Hind Siliguri, Baloo Da 2, Tiro Bangla, Noto Serif Bengali, Galada, Atma, Mina authors",
                 license = "SIL Open Font License 1.1 / Apache 2.0 (Special Elite)",

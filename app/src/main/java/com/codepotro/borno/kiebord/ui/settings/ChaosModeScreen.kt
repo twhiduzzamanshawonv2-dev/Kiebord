@@ -702,3 +702,80 @@ private fun KeyFontOptionRow(
         }
     }
 }
+
+@Composable
+fun EmojiStyleScreen(
+    preferences: KiebordPreferences,
+    onUpdateEmojiStyle: (String) -> Unit,
+    onBack: () -> Unit = {}
+) {
+    val colors = LocalSettingsColors.current
+    val styles = com.codepotro.borno.feature.ime.ui.emoji.EmojiFontManager.styles
+    val previews = mapOf(
+        "noto3d" to com.codepotro.borno.kiebord.R.drawable.emoji_style_preview_noto3d,
+        "noto" to com.codepotro.borno.kiebord.R.drawable.emoji_style_preview_noto,
+    )
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 32.dp)
+    ) {
+        Text(
+            text = "Changes how emoji look inside the keyboard: the emoji panel, emoji search and suggestions. " +
+                "Apps you send emoji to still show them in their own style.",
+            fontSize = 13.sp,
+            color = colors.textSecondary,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
+        )
+        SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
+            styles.forEachIndexed { index, style ->
+                val shape = remember(index) { getGroupItemShape(groupPositionFor(index, styles.lastIndex)) }
+                val selected = (preferences.emojiStyle.ifBlank { "system" }) == style.id
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(shape)
+                        .background(colors.cardBackground)
+                        .clickable { onUpdateEmojiStyle(style.id) }
+                        .padding(horizontal = 18.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = style.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = colors.textPrimary)
+                        Spacer(modifier = Modifier.height(6.dp))
+                        val preview = previews[style.id]
+                        if (preview != null) {
+                            androidx.compose.foundation.Image(
+                                painter = androidx.compose.ui.res.painterResource(preview),
+                                contentDescription = "${style.name} emoji preview",
+                                modifier = Modifier.height(28.dp)
+                            )
+                        } else {
+                            Text(text = "😀😂🥹😍👍❤️🔥🎉", fontSize = 21.sp, maxLines = 1)
+                        }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(text = style.credit, fontSize = 11.sp, color = colors.textSecondary)
+                    }
+                    Box(
+                        modifier = Modifier
+                            .size(22.dp)
+                            .clip(CircleShape)
+                            .border(2.dp, if (selected) colors.accent else colors.textSecondary, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (selected) {
+                            Box(modifier = Modifier.size(11.dp).clip(CircleShape).background(colors.accent))
+                        }
+                    }
+                }
+            }
+        }
+        Text(
+            text = "A new choice applies the next time you open the emoji panel.",
+            fontSize = 12.sp,
+            color = colors.textSecondary,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
+        )
+    }
+}

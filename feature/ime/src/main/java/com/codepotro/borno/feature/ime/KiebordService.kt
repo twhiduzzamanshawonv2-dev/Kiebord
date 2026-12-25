@@ -501,7 +501,7 @@ class KiebordService : InputMethodService() {
             }
         }
         lifecycleOwner.onCreate()
-        EmojiFontManager.initEmojiCompat(this)
+        EmojiFontManager.initEmojiCompat(this, preferencesRepo.getLastKnownEmojiStyle() ?: EmojiFontManager.STYLE_SYSTEM)
         hardwareKeyboardDetector = HardwareKeyboardDetector(this) { connected ->
             isHardwareKeyboardConnected = connected
             if (!connected) {
@@ -577,6 +577,9 @@ class KiebordService : InputMethodService() {
 
     private fun applyPreferences(prefs: KiebordPreferences) {
         preferencesState = prefs
+        if (prefs.emojiStyle != EmojiFontManager.activeStyle) {
+            EmojiFontManager.applyStyle(this, prefs.emojiStyle)
+        }
         userDictionaryRepo.updateLearnThreshold(prefs.learnedWordsMinOccurrences)
         clipboardManager.updateAutoDeletePolicy(
             enabled = prefs.autoDeleteRecentClips,

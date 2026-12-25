@@ -667,6 +667,9 @@ fun KiebordSettingsApp(
                             onUpdateSpaceBarBorder = { enabled ->
                                 scope.launch { preferencesRepo.updateSpaceBarBorder(enabled) }
                             },
+                            onOpenEmojiStyle = {
+                                navigateTo(SettingsScreen.EmojiStyle)
+                            },
                             onOpenKeyFonts = {
                                 navigateTo(SettingsScreen.KeyFonts)
                             },
@@ -769,6 +772,16 @@ fun KiebordSettingsApp(
                             },
                             onResetLook = {
                                 scope.launch { preferencesRepo.resetChaosLook() }
+                            },
+                            onBack = navigateBack
+                        )
+                    }
+
+                    is SettingsScreen.EmojiStyle -> {
+                        com.codepotro.borno.kiebord.ui.settings.EmojiStyleScreen(
+                            preferences = preferences,
+                            onUpdateEmojiStyle = { style ->
+                                scope.launch { preferencesRepo.updateEmojiStyle(style) }
                             },
                             onBack = navigateBack
                         )

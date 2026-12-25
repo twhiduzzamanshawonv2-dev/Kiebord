@@ -203,6 +203,7 @@ class KiebordPreferencesRepository private constructor(
         val TOOLBAR_COLLAPSED = booleanPreferencesKey("pref_toolbar_collapsed")
         val KEY_LABEL_WEIGHT = intPreferencesKey("pref_key_label_weight")
         val KEY_FONT_ENGLISH = stringPreferencesKey("pref_key_font_english")
+        val EMOJI_STYLE = stringPreferencesKey("pref_emoji_style")
         val KEY_LABEL_SIZE = intPreferencesKey("pref_key_label_size")
         val KEY_HINT_SIZE = intPreferencesKey("pref_key_hint_size")
         val KEY_FONT_BANGLA = stringPreferencesKey("pref_key_font_bangla")
@@ -322,6 +323,8 @@ class KiebordPreferencesRepository private constructor(
                 toolbarCollapsed = prefs[PreferencesKeys.TOOLBAR_COLLAPSED] ?: false,
                 keyLabelWeight = prefs[PreferencesKeys.KEY_LABEL_WEIGHT] ?: 500,
                 keyFontEnglish = prefs[PreferencesKeys.KEY_FONT_ENGLISH] ?: "default",
+                emojiStyle = prefs[PreferencesKeys.EMOJI_STYLE]?.also { rememberEmojiStyle(it) }
+                    ?: getLastKnownEmojiStyle() ?: "system",
                 keyLabelSize = prefs[PreferencesKeys.KEY_LABEL_SIZE] ?: 100,
                 keyHintSize = prefs[PreferencesKeys.KEY_HINT_SIZE] ?: 100,
                 keyFontBangla = prefs[PreferencesKeys.KEY_FONT_BANGLA] ?: "default",
@@ -525,6 +528,22 @@ class KiebordPreferencesRepository private constructor(
 
     suspend fun updateKeyHintSize(percent: Int) {
         context.kiebordDataStore.edit { it[PreferencesKeys.KEY_HINT_SIZE] = percent.coerceIn(60, 160) }
+    }
+
+    suspend fun updateEmojiStyle(style: String) {
+        rememberEmojiStyle(style)
+        context.kiebordDataStore.edit { it[PreferencesKeys.EMOJI_STYLE] = style }
+    }
+
+    /** Last chosen emoji style, readable instantly when the keyboard starts. */
+    fun getLastKnownEmojiStyle(): String? = runCatching { fastCache.getString("last_emoji_style", null) }.getOrNull()
+
+    private fun rememberEmojiStyle(style: String) {
+        runCatching {
+            if (fastCache.getString("last_emoji_style", null) != style) {
+                fastCache.edit().putString("last_emoji_style", style).apply()
+            }
+        }
     }
 
     suspend fun updateKeyFontEnglish(fontId: String) {

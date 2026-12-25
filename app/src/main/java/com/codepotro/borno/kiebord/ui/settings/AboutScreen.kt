@@ -202,6 +202,14 @@ fun AboutScreen(
 
     val openSourceLibraries = remember {
         listOf(
+            // GPL v3 section 5: this is a modified version of Kiebord and keeps the original credit
+            OpenSourceLib(
+                name = "Kiebord (original app)",
+                author = "Jayed Ahsan Saad (Codepotro)",
+                license = "GNU GPL v3.0",
+                description = "This app is a modified version of Kiebord, changed by $AUTHOR_NAME.",
+                url = ORIGINAL_PROJECT_URL
+            ),
             OpenSourceLib(
                 name = "AndroidX & Jetpack Compose",
                 author = "Google LLC / The Android Open Source Project",
@@ -406,17 +414,8 @@ fun AboutScreen(
                 title = "Open Source Licenses",
                 subtitle = "Third-party libraries, tools & notices",
                 icon = Icons.Outlined.Code,
-                position = GroupPosition.MIDDLE,
-                onClick = { showLicensesDialog = true }
-            )
-
-            // GPL v3 requires modified versions to say what they are based on
-            SettingsNavigationItem(
-                title = "Based On",
-                subtitle = "Kiebord by Jayed Ahsan Saad (GPL v3)",
-                icon = Icons.Outlined.Policy,
                 position = GroupPosition.BOTTOM,
-                onClick = { openUrl(context, ORIGINAL_PROJECT_URL) }
+                onClick = { showLicensesDialog = true }
             )
         }
 

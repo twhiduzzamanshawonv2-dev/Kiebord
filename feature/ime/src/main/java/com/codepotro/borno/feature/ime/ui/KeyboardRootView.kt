@@ -1332,6 +1332,8 @@ fun KeyboardRootView(
                 showKeyBorders = showKeyBorders
             )
         } else {
+            // Get the emoji panel ready in the background so it opens instantly
+            com.codepotro.borno.feature.ime.ui.emoji.EmojiPanelPrewarm()
             if (isEmojiSearchOpen) {
                 EmojiSearchCardView(
                     query = emojiSearchQuery,

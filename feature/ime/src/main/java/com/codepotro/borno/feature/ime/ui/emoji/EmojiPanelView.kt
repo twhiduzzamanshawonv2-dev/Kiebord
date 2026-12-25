@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -287,12 +288,10 @@ fun EmojiPanelView(
     val isDark = colorScheme.containerBackground.luminance() < 0.5f
     val themeResId = if (isDark) R.style.Theme_Kiebord_EmojiPicker_Dark else R.style.Theme_Kiebord_EmojiPicker_Light
 
-    // Gap (px) the picker leaves right of / below each emoji. Worked out from the screen width
-    // below so the grid uses the full width while every emoji is still drawn 1:1 (sharp).
-    val emojiGapHolder = remember { IntArray(1) { -1 } }
-    val themedContext = remember(context, themeResId) {
-        EmojiGridContext(context, themeResId, emojiGapHolder)
-    }
+    // The current callbacks, read by the (kept and reused) picker when it is tapped
+    EmojiPickerCache.callbacks.onPick = onEmojiSelected
+    EmojiPickerCache.callbacks.onClose = onClose
+    EmojiPickerCache.callbacks.onOpenSearch = onOpenSearch
 
     Column(
         modifier = modifier
@@ -300,98 +299,30 @@ fun EmojiPanelView(
             .height(height)
             .background(colorScheme.containerBackground)
     ) {
-        // 1. AndroidX EmojiPicker View (smooth 120fps RecyclerView with official category icons)
+        // 1. AndroidX EmojiPicker View. It is created once and kept, so opening the panel shows
+        // the emoji straight away instead of an empty panel that fills in over a few frames.
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
         ) {
-            val panelContext = LocalContext.current
             val panelDensity = androidx.compose.ui.platform.LocalDensity.current
-            // The AndroidX picker draws each emoji into an off-screen bitmap at 30sp and then
-            // stretches it to (cell - gap) WITHOUT smoothing, which made emoji edges jagged.
-            // Instead of narrowing the grid, the gap is chosen so (cell - gap) equals that bitmap
-            // exactly: emoji are drawn 1:1 and the grid still fills the whole width.
-            val emojiBitmapPx = remember(panelContext.resources.configuration.fontScale, panelDensity.density) {
-                val paint = android.text.TextPaint(
-                    android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.FILTER_BITMAP_FLAG
-                ).apply {
-                    textSize = TypedValue.applyDimension(
-                        TypedValue.COMPLEX_UNIT_SP, 30f, panelContext.resources.displayMetrics
-                    )
-                }
-                paint.fontMetricsInt.let { it.bottom - it.top }
+            val widthPx = with(panelDensity) { maxWidth.roundToPx() }
+            val spec = remember(widthPx, context.resources.configuration.fontScale, panelDensity.density) {
+                emojiGridSpec(context, widthPx)
             }
-            val minGapPx = with(panelDensity) { 8.dp.roundToPx() }
-            val fullWidthPx = with(panelDensity) { maxWidth.roundToPx() }
-            val calculatedColumns = remember(fullWidthPx, emojiBitmapPx, minGapPx) {
-                (fullWidthPx / (emojiBitmapPx + minGapPx)).coerceIn(6, 25)
+            val cacheKey = EmojiPickerCache.keyFor(context, themeResId, colorScheme, spec)
+
+            androidx.compose.runtime.key(cacheKey) {
+                AndroidView(
+                    factory = { EmojiPickerCache.obtain(context, themeResId, colorScheme, spec) },
+                    update = { picker -> applyGridSpacing(picker, spec) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .fillMaxHeight()
+                        .padding(top = 2.dp)
+                )
             }
-            // Each cell = emoji + gap, and the picker draws the emoji at the cell's left with the
-            // gap on its right. Cells fill the full width; the gap is sized so every emoji is
-            // drawn at its exact size (sharp). The grid is moved half a gap to the right and
-            // allowed to run half a gap past the right edge, so both sides get half a gap,
-            // the same as the space between emoji.
-            val cellPx = fullWidthPx / calculatedColumns
-            val emojiGapPx = (cellPx - emojiBitmapPx).coerceAtLeast(0)
-            val leftoverPx = fullWidthPx - calculatedColumns * cellPx
-            val gridStartPx = (leftoverPx + emojiGapPx) / 2
-            val gridOverhangPx = ((emojiGapPx - leftoverPx) / 2).coerceAtLeast(0)
-            emojiGapHolder[0] = emojiGapPx
-            // Where the category titles ("RECENTLY USED") start: grid start + the title's own 7dp
-            val titleStartPx = gridStartPx + with(panelDensity) { 7.dp.roundToPx() }
-
-            // Applied the moment the emoji grid view is created (it appears only after the emoji
-            // list has loaded), and before the picker measures its cells.
-            fun applyGridSpacing(picker: EmojiPickerView) {
-                val body = picker.findViewById<View>(androidx.emoji2.emojipicker.R.id.emoji_picker_body) ?: return
-                if (body.paddingLeft != gridStartPx || body.paddingRight != 0) {
-                    body.setPadding(gridStartPx, body.paddingTop, 0, body.paddingBottom)
-                }
-                (body as? ViewGroup)?.clipToPadding = false
-                val lp = body.layoutParams as? ViewGroup.MarginLayoutParams ?: return
-                if (lp.rightMargin != -gridOverhangPx || lp.marginEnd != -gridOverhangPx) {
-                    lp.rightMargin = -gridOverhangPx
-                    lp.marginEnd = -gridOverhangPx
-                    body.layoutParams = lp
-                }
-            }
-
-            AndroidView(
-                factory = {
-                    EmojiPickerView(themedContext).apply {
-                        isHapticFeedbackEnabled = true
-                        applyGridSpacing(this)
-                        emojiGridColumns = calculatedColumns
-                        setOnEmojiPickedListener { item ->
-                            onEmojiSelected(item.emoji)
-                        }
-
-                        setOnHierarchyChangeListener(object : ViewGroup.OnHierarchyChangeListener {
-                            override fun onChildViewAdded(parent: View?, child: View?) {
-                                applyGridSpacing(this@apply)
-                                attachHeaderControls(this@apply, onClose, onOpenSearch, colorScheme, titleStartPx)
-                            }
-                            override fun onChildViewRemoved(parent: View?, child: View?) {}
-                        })
-
-                        post {
-                            attachHeaderControls(this, onClose, onOpenSearch, colorScheme, titleStartPx)
-                        }
-                    }
-                },
-                update = { picker ->
-                    applyGridSpacing(picker)
-                    if (picker.emojiGridColumns != calculatedColumns) {
-                        picker.emojiGridColumns = calculatedColumns
-                    }
-                    attachHeaderControls(picker, onClose, onOpenSearch, colorScheme, titleStartPx)
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight()
-                    .padding(top = 2.dp)
-            )
         }
 
         // 2. Bottom Action Bar: [ABC], [Spacebar], [Delete] following keyboard key colors and shapes
@@ -518,4 +449,172 @@ private class EmojiGridContext(
     }
 
     override fun getResources(): android.content.res.Resources = gapResources
+}
+
+/** How the emoji grid is laid out for one panel width. */
+internal data class EmojiGridSpec(
+    val columns: Int,
+    val gapPx: Int,
+    val gridStartPx: Int,
+    val overhangPx: Int,
+    val titleStartPx: Int
+)
+
+/**
+ * The AndroidX picker draws each emoji into an off-screen bitmap at 30sp and then stretches it to
+ * (cell - gap) WITHOUT smoothing, which made emoji edges jagged. So the gap is chosen so that
+ * (cell - gap) equals that bitmap exactly: emoji are drawn 1:1 (sharp) and the grid still fills
+ * the whole width. The grid is moved half a gap right and runs half a gap past the right edge, so
+ * both sides get half a gap.
+ */
+internal fun emojiGridSpec(context: Context, widthPx: Int): EmojiGridSpec {
+    val metrics = context.resources.displayMetrics
+    val paint = android.text.TextPaint(
+        android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.FILTER_BITMAP_FLAG
+    ).apply {
+        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 30f, metrics)
+    }
+    val emojiBitmapPx = paint.fontMetricsInt.let { it.bottom - it.top }
+    val minGapPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 8f, metrics).toInt()
+    val columns = (widthPx / (emojiBitmapPx + minGapPx)).coerceIn(6, 25)
+    val cellPx = widthPx / columns
+    val gapPx = (cellPx - emojiBitmapPx).coerceAtLeast(0)
+    val leftoverPx = widthPx - columns * cellPx
+    val gridStartPx = (leftoverPx + gapPx) / 2
+    val overhangPx = ((gapPx - leftoverPx) / 2).coerceAtLeast(0)
+    // Category titles ("RECENTLY USED") have 7dp of their own padding
+    val titleStartPx = gridStartPx + TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 7f, metrics).toInt()
+    return EmojiGridSpec(columns, gapPx, gridStartPx, overhangPx, titleStartPx)
+}
+
+/** Applied the moment the emoji grid view exists, before the picker measures its cells. */
+internal fun applyGridSpacing(picker: EmojiPickerView, spec: EmojiGridSpec) {
+    val body = picker.findViewById<View>(androidx.emoji2.emojipicker.R.id.emoji_picker_body) ?: return
+    if (body.paddingLeft != spec.gridStartPx || body.paddingRight != 0) {
+        body.setPadding(spec.gridStartPx, body.paddingTop, 0, body.paddingBottom)
+    }
+    (body as? ViewGroup)?.clipToPadding = false
+    val lp = body.layoutParams as? ViewGroup.MarginLayoutParams ?: return
+    if (lp.rightMargin != -spec.overhangPx || lp.marginEnd != -spec.overhangPx) {
+        lp.rightMargin = -spec.overhangPx
+        lp.marginEnd = -spec.overhangPx
+        body.layoutParams = lp
+    }
+}
+
+/** Same storage as the picker's own recent list, so history is kept; lets us refresh on reopen. */
+private class KiebordRecentEmojiProvider(context: Context) : androidx.emoji2.emojipicker.RecentEmojiProvider {
+    private val prefs = context.getSharedPreferences("androidx.emoji2.emojipicker.preferences", Context.MODE_PRIVATE)
+    private val list: MutableList<String> =
+        prefs.getString("pref_key_recent_emoji", null)?.split(",")?.filter { it.isNotEmpty() }?.toMutableList()
+            ?: mutableListOf()
+
+    override suspend fun getRecentEmojiList(): List<String> = synchronized(list) { list.toList() }
+
+    override fun recordSelection(emoji: String) {
+        synchronized(list) {
+            list.remove(emoji)
+            list.add(0, emoji)
+            prefs.edit().putString("pref_key_recent_emoji", list.joinToString(",")).apply()
+        }
+    }
+}
+
+/**
+ * Keeps one emoji picker alive between openings of the emoji panel. A new picker has to load the
+ * emoji list and draw every emoji, which showed as an empty panel filling in for a moment.
+ */
+internal object EmojiPickerCache {
+    class Callbacks {
+        var onPick: (String) -> Unit = {}
+        var onClose: () -> Unit = {}
+        var onOpenSearch: () -> Unit = {}
+    }
+
+    private class Entry(
+        val key: String,
+        val picker: EmojiPickerView,
+        val recents: androidx.emoji2.emojipicker.RecentEmojiProvider
+    )
+
+    val callbacks = Callbacks()
+    private var entry: Entry? = null
+
+    fun keyFor(context: Context, themeResId: Int, colorScheme: KeyboardColorScheme, spec: EmojiGridSpec): String =
+        listOf(
+            System.identityHashCode(context), themeResId,
+            colorScheme.containerBackground.toArgb(), colorScheme.keyForeground.toArgb(), spec
+        ).joinToString("|")
+
+    /** The kept picker if it still fits, otherwise a new one (which is then kept). */
+    fun obtain(context: Context, themeResId: Int, colorScheme: KeyboardColorScheme, spec: EmojiGridSpec): EmojiPickerView {
+        val key = keyFor(context, themeResId, colorScheme, spec)
+        val current = entry
+        val picker = if (current != null && current.key == key) {
+            // Show emoji picked since last time in "Recently used"
+            current.picker.setRecentEmojiProvider(current.recents)
+            current.picker
+        } else {
+            create(context, themeResId, colorScheme, spec, key).picker
+        }
+        (picker.parent as? ViewGroup)?.removeView(picker)
+        return picker
+    }
+
+    /** Builds the picker ahead of time (while typing) so even the first opening is instant. */
+    fun prewarm(context: Context, themeResId: Int, colorScheme: KeyboardColorScheme, spec: EmojiGridSpec) {
+        val key = keyFor(context, themeResId, colorScheme, spec)
+        if (entry?.key == key) return
+        create(context, themeResId, colorScheme, spec, key)
+    }
+
+    private fun create(
+        context: Context,
+        themeResId: Int,
+        colorScheme: KeyboardColorScheme,
+        spec: EmojiGridSpec,
+        key: String
+    ): Entry {
+        val themedContext = EmojiGridContext(context, themeResId, IntArray(1) { spec.gapPx })
+        val recents = KiebordRecentEmojiProvider(context)
+        val picker = EmojiPickerView(themedContext).apply {
+            isHapticFeedbackEnabled = true
+            emojiGridColumns = spec.columns
+            setRecentEmojiProvider(recents)
+            setOnEmojiPickedListener { item -> callbacks.onPick(item.emoji) }
+            val onClose = { callbacks.onClose() }
+            val onOpenSearch = { callbacks.onOpenSearch() }
+            setOnHierarchyChangeListener(object : ViewGroup.OnHierarchyChangeListener {
+                override fun onChildViewAdded(parent: View?, child: View?) {
+                    applyGridSpacing(this@apply, spec)
+                    attachHeaderControls(this@apply, onClose, onOpenSearch, colorScheme, spec.titleStartPx)
+                }
+                override fun onChildViewRemoved(parent: View?, child: View?) {}
+            })
+            applyGridSpacing(this, spec)
+        }
+        return Entry(key, picker, recents).also { entry = it }
+    }
+}
+
+/**
+ * Invisible (zero height): builds the emoji picker a moment after the keyboard appears, with the
+ * same width and theme the emoji panel will use, so tapping the emoji key shows it straight away.
+ */
+@Composable
+fun EmojiPanelPrewarm() {
+    val colorScheme = KiebordTheme.colorScheme
+    val context = LocalContext.current
+    val isDark = colorScheme.containerBackground.luminance() < 0.5f
+    val themeResId = if (isDark) R.style.Theme_Kiebord_EmojiPicker_Dark else R.style.Theme_Kiebord_EmojiPicker_Light
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth().height(0.dp)) {
+        val widthPx = with(androidx.compose.ui.platform.LocalDensity.current) { maxWidth.roundToPx() }
+        LaunchedEffect(context, widthPx, themeResId, colorScheme.containerBackground, colorScheme.keyForeground) {
+            if (widthPx <= 0) return@LaunchedEffect
+            kotlinx.coroutines.delay(400)
+            runCatching {
+                EmojiPickerCache.prewarm(context, themeResId, colorScheme, emojiGridSpec(context, widthPx))
+            }
+        }
+    }
 }

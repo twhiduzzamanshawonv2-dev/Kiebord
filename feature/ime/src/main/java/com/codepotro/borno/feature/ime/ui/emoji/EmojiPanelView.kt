@@ -83,9 +83,11 @@ private fun attachHeaderControls(
         // Size the buttons to the category tab row so icons line up with the tabs
         val headerHeightPx = header.layoutParams?.height?.takeIf { it > 0 }
         val btnSizePx = (headerHeightPx ?: (40 * density).toInt()).coerceIn((34 * density).toInt(), (44 * density).toInt())
-        // Back and search icons: 26dp (bigger than the 20dp category icons). No side padding,
-        // because each button is only 1/12 of the row wide.
-        val navIconPx = (26 * density).toInt()
+        // Same icon size as the keyboard toolbar (23dp) for back, search and the category tabs.
+        // No side padding on the buttons: each one is only 1/12 of the row wide.
+        val navIconPx = (23 * density).toInt()
+        // Space before the first and after the last icon, like the toolbar
+        val rowEdgePx = (12 * density).toInt()
         val iconPadPx = ((btnSizePx - navIconPx) / 2).coerceAtLeast(0)
 
         val topNavRow = LinearLayout(context).apply {
@@ -96,7 +98,7 @@ private fun attachHeaderControls(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 header.layoutParams?.height ?: ViewGroup.LayoutParams.WRAP_CONTENT
             )
-            setPadding(0, 0, 0, 0)
+            setPadding(rowEdgePx, 0, rowEdgePx, 0)
         }
 
         val outValue = TypedValue()

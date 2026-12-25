@@ -13,7 +13,13 @@ android {
         applicationId = "com.codepotro.borno.kiebord"
         minSdk = 24
         targetSdk = 36
-        versionCode = 30
+        // On GitHub builds the version number always goes up (minutes since 1970), so every new
+        // APK installs as an update over the old one and keeps all settings.
+        versionCode = if (System.getenv("CI") == "true") {
+            (System.currentTimeMillis() / 60_000L).toInt()
+        } else {
+            30
+        }
         versionName = "0.3.7"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -42,6 +48,9 @@ android {
             signingConfig = signingConfigs.getByName("release").takeIf { it.storeFile != null }
         }
         debug {
+            // Use your own key for debug builds too (when it's set up), so every build has the
+            // same signature and installs over the previous one without uninstalling.
+            signingConfigs.getByName("release").takeIf { it.storeFile != null }?.let { signingConfig = it }
         }
     }
 

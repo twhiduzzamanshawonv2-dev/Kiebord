@@ -463,13 +463,18 @@ class KiebordService : InputMethodService() {
         preferencesRepo = KiebordPreferencesRepository.getInstance(this)
         // Draw the last used theme immediately, before the full settings finish loading
         try {
+            // Every saved setting (theme, Chaos Mode, fonts, sizes, layouts...) from the saved
+            // copy, so the keyboard never opens with default settings while they load
             val initialPrefs = preferencesRepo.getInitialPreferences()
-            preferencesState = preferencesState.copy(theme = initialPrefs.theme)
+            preferencesState = initialPrefs
             com.codepotro.borno.feature.ime.ui.SpectrumStyle.sync(this, initialPrefs)
             val bootDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
             val themeRepo = com.codepotro.borno.theme.ThemeRepository.getInstance(this)
             if (themeRepo.hasTheme(initialPrefs.theme)) {
-                colorScheme = themeRepo.getColorScheme(initialPrefs.theme, this, isDark = bootDark)
+                colorScheme = com.codepotro.borno.feature.ime.ui.ChaosMode.applyBackground(
+                    themeRepo.getColorScheme(initialPrefs.theme, this, isDark = bootDark),
+                    initialPrefs
+                )
                 hasAppliedTheme = true
             }
         } catch (_: Exception) {}

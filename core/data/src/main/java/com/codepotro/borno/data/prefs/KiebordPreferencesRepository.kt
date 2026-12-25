@@ -23,6 +23,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.retryWhen
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -36,6 +39,8 @@ class KiebordPreferencesRepository private constructor(
 ) {
 
     private val fastCache = context.getSharedPreferences("kiebord_fast_cache", Context.MODE_PRIVATE)
+    private val snapshotStore: SharedPreferences =
+        context.getSharedPreferences("kiebord_settings_snapshot", Context.MODE_PRIVATE)
     private val storeName: String = resolveStoreName(context)
     private val dataStoreFile: File = File(context.filesDir, "datastore/$storeName.preferences_pb")
     private val repoScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -44,7 +49,7 @@ class KiebordPreferencesRepository private constructor(
     private val dataStore: DataStore<Preferences> = run {
         migrateLegacyFilesSyncIfUnlocked()
         PreferenceDataStoreFactory.create(
-            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+            corruptionHandler = ReplaceFileCorruptionHandler { loadSnapshot() ?: emptyPreferences() },
             scope = repoScope,
             produceFile = { dataStoreFile }
         )
@@ -162,6 +167,12 @@ class KiebordPreferencesRepository private constructor(
     }
 
     fun getInitialPreferences(): KiebordPreferences {
+        // Start with the full saved copy so every setting is right from the first frame
+        loadSnapshot()?.let { saved ->
+            runCatching { toKiebordPreferences(saved) }.getOrNull()?.let { full ->
+                return full.copy(setupCompleted = full.setupCompleted || isSetupCompletedSync())
+            }
+        }
         val spectrum = runCatching { fastCache.getString(KEY_LAST_SPECTRUM, null) }.getOrNull()
             ?.split("|", limit = 3)
         return KiebordPreferences(
@@ -311,14 +322,28 @@ class KiebordPreferencesRepository private constructor(
     }
 
     val preferencesFlow: Flow<KiebordPreferences> = context.kiebordDataStore.data
+        .onEach { saveSnapshot(it) }
+        .retryWhen { cause, attempt ->
+            // A read can fail for a moment (for example right after the phone kills and
+            // restarts the keyboard). Try again instead of showing default settings.
+            if (cause is IOException && attempt < 5) {
+                delay(300L * (attempt + 1))
+                true
+            } else {
+                false
+            }
+        }
         .catch { exception ->
             if (exception is IOException) {
-                emit(emptyPreferences())
+                // Still can't read: use the last saved copy, never the defaults
+                emit(loadSnapshot() ?: emptyPreferences())
             } else {
                 throw exception
             }
         }
-        .map { prefs ->
+        .map { prefs -> toKiebordPreferences(prefs) }
+
+    private fun toKiebordPreferences(prefs: Preferences): KiebordPreferences =
             KiebordPreferences(
                 theme = prefs[PreferencesKeys.THEME]?.also { rememberTheme(it) }
                     ?: getLastKnownTheme()
@@ -494,7 +519,62 @@ class KiebordPreferencesRepository private constructor(
                     }
                 } || fastCache.getBoolean("setup_completed", false)
             )
+
+    // ---- Saved copy of all settings ----
+    // Every time the settings are read, a copy is kept in a small separate file. The keyboard
+    // and the app start with that copy straight away (so nothing flashes back to defaults
+    // while the settings load), and it is used if the settings file can't be read.
+
+    @Volatile
+    private var lastSnapshotJson: String? = null
+
+    private fun saveSnapshot(prefs: Preferences) {
+        runCatching {
+            val map = prefs.asMap()
+            if (map.isEmpty()) return
+            val json = org.json.JSONObject()
+            for ((key, value) in map) {
+                val entry = org.json.JSONArray()
+                when (value) {
+                    is String -> { entry.put("s"); entry.put(value) }
+                    is Boolean -> { entry.put("b"); entry.put(value) }
+                    is Int -> { entry.put("i"); entry.put(value) }
+                    is Long -> { entry.put("l"); entry.put(value.toString()) }
+                    is Float -> { entry.put("f"); entry.put(value.toString()) }
+                    is Double -> { entry.put("d"); entry.put(value.toString()) }
+                    is Set<*> -> { entry.put("ss"); entry.put(org.json.JSONArray(value.map { it.toString() })) }
+                    else -> continue
+                }
+                json.put(key.name, entry)
+            }
+            val text = json.toString()
+            if (text == lastSnapshotJson) return
+            lastSnapshotJson = text
+            snapshotStore.edit().putString(KEY_SNAPSHOT, text).apply()
         }
+    }
+
+    private fun loadSnapshot(): Preferences? = runCatching {
+        val text = snapshotStore.getString(KEY_SNAPSHOT, null) ?: return null
+        val json = org.json.JSONObject(text)
+        val result = androidx.datastore.preferences.core.mutablePreferencesOf()
+        for (name in json.keys()) {
+            val entry = json.optJSONArray(name) ?: continue
+            when (entry.optString(0)) {
+                "s" -> result[stringPreferencesKey(name)] = entry.getString(1)
+                "b" -> result[booleanPreferencesKey(name)] = entry.getBoolean(1)
+                "i" -> result[intPreferencesKey(name)] = entry.getInt(1)
+                "l" -> result[androidx.datastore.preferences.core.longPreferencesKey(name)] = entry.getString(1).toLong()
+                "f" -> result[floatPreferencesKey(name)] = entry.getString(1).toFloat()
+                "d" -> result[androidx.datastore.preferences.core.doublePreferencesKey(name)] = entry.getString(1).toDouble()
+                "ss" -> {
+                    val arr = entry.getJSONArray(1)
+                    result[stringSetPreferencesKey(name)] = (0 until arr.length()).map { arr.getString(it) }.toSet()
+                }
+            }
+        }
+        result.toPreferences()
+    }.getOrNull()
 
     // Appearance & Theming mutators
     suspend fun updateTheme(theme: String) {
@@ -1183,6 +1263,7 @@ class KiebordPreferencesRepository private constructor(
         private const val KEY_MIGRATED_SETTINGS_TO_DE = "migrated_settings_to_de"
         private const val KEY_LAST_THEME = "last_known_theme"
         private const val KEY_LAST_SPECTRUM = "last_spectrum_colors"
+        private const val KEY_SNAPSHOT = "settings_v1"
         private const val KEY_MIGRATED_RUNTIME_TO_DE = "migrated_runtime_to_de"
 
         @Volatile

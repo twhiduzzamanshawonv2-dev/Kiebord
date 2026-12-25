@@ -83,7 +83,10 @@ private fun attachHeaderControls(
         // Size the buttons to the category tab row so icons line up with the tabs
         val headerHeightPx = header.layoutParams?.height?.takeIf { it > 0 }
         val btnSizePx = (headerHeightPx ?: (40 * density).toInt()).coerceIn((34 * density).toInt(), (44 * density).toInt())
-        val iconPadPx = (9 * density).toInt()
+        // Back and search icons: 26dp (bigger than the 20dp category icons). No side padding,
+        // because each button is only 1/12 of the row wide.
+        val navIconPx = (26 * density).toInt()
+        val iconPadPx = ((btnSizePx - navIconPx) / 2).coerceAtLeast(0)
 
         val topNavRow = LinearLayout(context).apply {
             tag = "kiebord_emoji_nav"
@@ -111,8 +114,8 @@ private fun attachHeaderControls(
             setImageResource(R.drawable.ic_emoji_arrow_back)
             imageTintList = ColorStateList.valueOf(navIconColor)
             contentDescription = "Back to keyboard"
-            scaleType = ImageView.ScaleType.CENTER_INSIDE
-            setPadding(iconPadPx, iconPadPx, iconPadPx, iconPadPx)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setPadding(0, iconPadPx, 0, iconPadPx)
             if (selectableBackgroundRes != 0) {
                 setBackgroundResource(selectableBackgroundRes)
             }
@@ -127,8 +130,8 @@ private fun attachHeaderControls(
             setImageResource(R.drawable.ic_emoji_search)
             imageTintList = ColorStateList.valueOf(navIconColor)
             contentDescription = "Search emojis"
-            scaleType = ImageView.ScaleType.CENTER_INSIDE
-            setPadding(iconPadPx, iconPadPx, iconPadPx, iconPadPx)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setPadding(0, iconPadPx, 0, iconPadPx)
             if (selectableBackgroundRes != 0) {
                 setBackgroundResource(selectableBackgroundRes)
             }

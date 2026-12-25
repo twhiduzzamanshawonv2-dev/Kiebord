@@ -1413,6 +1413,12 @@ fun KeyboardRootView(
                                         isToolsDrawerOpen = false
                                         isToolbarOptionsVisible = false
                                     }
+                                    suggestions.isNotEmpty() || quickPasteClip != null || undoActionPillState != null -> {
+                                        // Word suggestions (or a paste/undo pill) are covering the toolbar:
+                                        // show the toolbar icons now; the next tap brings the suggestions back.
+                                        performHaptic(HapticFeedbackType.TextHandleMove)
+                                        isToolbarOptionsVisible = true
+                                    }
                                     else -> {
                                         // Logo tap hides / shows the toolbar icons (Borno style)
                                         performHaptic(HapticFeedbackType.TextHandleMove)
@@ -1646,7 +1652,7 @@ fun KeyboardRootView(
                         if (trailingBalanceWidth > 0.dp) {
                             Spacer(modifier = Modifier.width(trailingBalanceWidth))
                         }
-                    } else if (isToolbarCollapsed && !isToolsDrawerOpen) {
+                    } else if (isToolbarCollapsed && !isToolsDrawerOpen && !isToolbarOptionsVisible) {
                         // Collapsed: empty strip between the logo and the mic
                         Spacer(modifier = Modifier.weight(1f).fillMaxHeight())
                     } else {
@@ -1692,7 +1698,7 @@ fun KeyboardRootView(
                     // 2b. All-tools grid button (opens the tools panel), hidden when collapsed
                     val showGridButton = voiceInputState !is VoiceInputState.Listening &&
                         !isSuggestionsExpanded &&
-                        (isToolsDrawerOpen || (!isToolbarCollapsed && (displayedSuggestions.isEmpty() || isToolbarOptionsVisible)))
+                        (isToolsDrawerOpen || isToolbarOptionsVisible || (!isToolbarCollapsed && displayedSuggestions.isEmpty()))
                     if (showGridButton) {
                         val gridTileShape = RoundedCornerShape((8 * scaleFactor).coerceIn(4f, 10f).dp)
                         Box(

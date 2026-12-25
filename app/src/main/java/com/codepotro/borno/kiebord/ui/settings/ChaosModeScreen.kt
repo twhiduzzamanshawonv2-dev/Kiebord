@@ -729,7 +729,7 @@ fun EmojiStyleScreen(
         SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
             styles.forEachIndexed { index, style ->
                 val shape = remember(index) { getGroupItemShape(groupPositionFor(index, styles.lastIndex)) }
-                val selected = (preferences.emojiStyle.ifBlank { "system" }) == style.id
+                val selected = com.codepotro.borno.feature.ime.ui.emoji.EmojiFontManager.styleFor(preferences.emojiStyle).id == style.id
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()

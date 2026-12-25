@@ -376,17 +376,6 @@ fun AboutScreen(
                 color = colors.textSecondary,
                 modifier = Modifier.padding(top = 4.dp)
             )
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Text(
-                text = "Kiebord (Borno Community Edition) is a FREE, Open Source IME for Android",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
-                color = colors.textSecondary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 12.dp)
-            )
         }
 
         Spacer(modifier = Modifier.height(28.dp))

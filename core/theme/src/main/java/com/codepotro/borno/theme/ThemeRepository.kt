@@ -69,6 +69,9 @@ class ThemeRepository private constructor(private val context: Context) {
     )
 
     private val bundledThemes = ConcurrentHashMap<String, CustomThemeDef>()
+
+    /** Ids of themes shipped as v2 theme packs in assets/themes/packs, in display order. */
+    private val bundledPackIds = java.util.concurrent.CopyOnWriteArrayList<String>()
     private val customThemes = ConcurrentHashMap<String, CustomThemeDef>()
     private val richThemes = ConcurrentHashMap<String, KeyboardThemeSpec>()
     private val schemeCache = ConcurrentHashMap<String, KeyboardColorScheme>()
@@ -111,6 +114,33 @@ class ThemeRepository private constructor(private val context: Context) {
                     bundledThemes[key] = customDef
                     richThemes[key] = richSpec
                 }
+            }
+        } catch (_: Exception) {}
+        loadBundledThemePacks()
+    }
+
+    /**
+     * Loads full (schema v2) theme packs that ship with the app, such as "Orbit". Unlike the
+     * classic Borno color list, these keep per-key colors and every other rich theme setting.
+     */
+    private fun loadBundledThemePacks() {
+        try {
+            val names = context.assets.list("themes/packs")?.sorted() ?: return
+            for (name in names) {
+                if (!name.endsWith(".bornothemepack") && !name.endsWith(".json") && !name.endsWith(".bornotheme")) continue
+                try {
+                    val content = context.assets.open("themes/packs/$name")
+                        .bufferedReader(Charsets.UTF_8).use { it.readText() }
+                        .trim().removePrefix("\uFEFF").trim()
+                    val element = json.parseToJsonElement(content) as? JsonObject ?: continue
+                    var spec = json.decodeFromJsonElement<KeyboardThemeSpec>(element)
+                    val packId = spec.id.ifBlank { "kiebord_" + name.substringBeforeLast('.') }
+                    spec = spec.copy(id = packId, schemaVersion = 2)
+                    val def = spec.toCustomThemeDef()
+                    bundledThemes[packId] = def
+                    richThemes[packId] = spec
+                    if (packId !in bundledPackIds) bundledPackIds.add(packId)
+                } catch (_: Exception) {}
             }
         } catch (_: Exception) {}
     }
@@ -320,6 +350,23 @@ class ThemeRepository private constructor(private val context: Context) {
             }
         }
 
+        for (packId in bundledPackIds) {
+            val def = bundledThemes[packId] ?: continue
+            if (seenIds.add(def.id)) {
+                val richSpec = richThemes[def.id]
+                result.add(
+                    ThemeOptionItem(
+                        id = def.id,
+                        name = def.name,
+                        description = "Built-in theme by " + (richSpec?.author?.takeIf { it.isNotBlank() } ?: "Kiebord"),
+                        scheme = richSpec?.toKeyboardColorScheme() ?: def.toKeyboardColorScheme(),
+                        isCustom = false,
+                        category = if (richSpec?.isDark == true) ThemeCategory.BORNO_AMOLED else ThemeCategory.BORNO_AESTHETIC
+                    )
+                )
+            }
+        }
+
         for (def in customThemes.values) {
             if (seenIds.add(def.id)) {
                 val richSpec = richThemes[def.id]
@@ -342,6 +389,9 @@ class ThemeRepository private constructor(private val context: Context) {
 
     private fun categorizeBornoTheme(id: String): ThemeCategory {
         val rich = richThemes[id]
+        if (id in bundledPackIds) {
+            return if (rich?.isDark == true) ThemeCategory.BORNO_AMOLED else ThemeCategory.BORNO_AESTHETIC
+        }
         if (rich?.background?.gradient != null) {
             return ThemeCategory.BORNO_GRADIENT
         }

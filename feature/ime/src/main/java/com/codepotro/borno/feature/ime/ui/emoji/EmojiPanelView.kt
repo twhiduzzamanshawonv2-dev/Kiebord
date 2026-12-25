@@ -61,6 +61,9 @@ import com.codepotro.borno.theme.ThemeColorUtils
  * Attaches Back-to-Keyboard and Emoji Search buttons to the category tab row
  * right before the AndroidX EmojiPicker categories.
  */
+/** Recent + the 9 AndroidX emoji categories. */
+private const val EMOJI_CATEGORY_TAB_COUNT = 10
+
 private fun attachHeaderControls(
     picker: EmojiPickerView,
     onClose: () -> Unit,
@@ -153,6 +156,31 @@ private fun attachHeaderControls(
             1f
         ).apply { gravity = Gravity.CENTER_VERTICAL }
         topNavRow.addView(header)
+
+        // Share the row equally between the category tabs: every tab gets
+        // (row width / number of tabs), so there is no empty space left at the end.
+        (header as? ViewGroup)?.let { tabs ->
+            fun slotWidth(): Int {
+                val w = (if (tabs.width > 0) tabs.width else tabs.measuredWidth) - tabs.paddingLeft - tabs.paddingRight
+                return if (w > 0) w / EMOJI_CATEGORY_TAB_COUNT else 0
+            }
+            fun sizeTab(child: View?) {
+                val lp = child?.layoutParams ?: return
+                val slot = slotWidth()
+                if (slot > 0 && lp.width != slot) lp.width = slot
+            }
+            tabs.setOnHierarchyChangeListener(object : ViewGroup.OnHierarchyChangeListener {
+                // Tabs are added right before they are measured, so the new width is used at once
+                override fun onChildViewAdded(p: View?, child: View?) = sizeTab(child)
+                override fun onChildViewRemoved(p: View?, child: View?) {}
+            })
+            tabs.addOnLayoutChangeListener { v, l, _, r, _, oldL, _, oldR, _ ->
+                if (r - l != oldR - oldL) {
+                    for (i in 0 until tabs.childCount) sizeTab(tabs.getChildAt(i))
+                    v.post { v.requestLayout() }
+                }
+            }
+        }
 
         parent.addView(topNavRow, headerIdx)
     } catch (_: Exception) {}

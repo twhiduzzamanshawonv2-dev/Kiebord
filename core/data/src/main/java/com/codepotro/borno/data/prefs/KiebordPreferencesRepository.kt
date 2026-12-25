@@ -162,10 +162,25 @@ class KiebordPreferencesRepository private constructor(
     }
 
     fun getInitialPreferences(): KiebordPreferences {
+        val spectrum = runCatching { fastCache.getString(KEY_LAST_SPECTRUM, null) }.getOrNull()
+            ?.split("|", limit = 3)
         return KiebordPreferences(
             setupCompleted = isSetupCompletedSync(),
-            theme = getLastKnownTheme() ?: KiebordPreferences.THEME_DEFAULT_DARK
+            theme = getLastKnownTheme() ?: KiebordPreferences.THEME_DEFAULT_DARK,
+            spectrumPalette = spectrum?.getOrNull(0)?.takeIf { it.isNotBlank() } ?: "original",
+            spectrumSeed = spectrum?.getOrNull(1)?.toIntOrNull() ?: 0,
+            spectrumKeyColors = decodeChaosKeyColors(spectrum?.getOrNull(2))
         )
+    }
+
+    /** Keeps the Orbit Spectrum colors in the fast cache so the keyboard opens with them. */
+    private fun rememberSpectrum(palette: String, seed: Int, colors: String?) {
+        runCatching {
+            val value = palette + "|" + seed + "|" + (colors ?: "")
+            if (fastCache.getString(KEY_LAST_SPECTRUM, null) != value) {
+                fastCache.edit().putString(KEY_LAST_SPECTRUM, value).apply()
+            }
+        }
     }
 
     /**
@@ -204,6 +219,9 @@ class KiebordPreferencesRepository private constructor(
         val KEY_LABEL_WEIGHT = intPreferencesKey("pref_key_label_weight")
         val KEY_FONT_ENGLISH = stringPreferencesKey("pref_key_font_english")
         val EMOJI_STYLE = stringPreferencesKey("pref_emoji_style")
+        val SPECTRUM_PALETTE = stringPreferencesKey("pref_spectrum_palette")
+        val SPECTRUM_SEED = intPreferencesKey("pref_spectrum_seed")
+        val SPECTRUM_KEY_COLORS = stringPreferencesKey("pref_spectrum_key_colors")
         val KEY_LABEL_SIZE = intPreferencesKey("pref_key_label_size")
         val KEY_HINT_SIZE = intPreferencesKey("pref_key_hint_size")
         val KEY_FONT_BANGLA = stringPreferencesKey("pref_key_font_bangla")
@@ -325,6 +343,15 @@ class KiebordPreferencesRepository private constructor(
                 keyFontEnglish = prefs[PreferencesKeys.KEY_FONT_ENGLISH] ?: "default",
                 emojiStyle = prefs[PreferencesKeys.EMOJI_STYLE]?.also { rememberEmojiStyle(it) }
                     ?: getLastKnownEmojiStyle() ?: "system",
+                spectrumPalette = prefs[PreferencesKeys.SPECTRUM_PALETTE] ?: "original",
+                spectrumSeed = prefs[PreferencesKeys.SPECTRUM_SEED] ?: 0,
+                spectrumKeyColors = decodeChaosKeyColors(prefs[PreferencesKeys.SPECTRUM_KEY_COLORS]).also {
+                    rememberSpectrum(
+                        prefs[PreferencesKeys.SPECTRUM_PALETTE] ?: "original",
+                        prefs[PreferencesKeys.SPECTRUM_SEED] ?: 0,
+                        prefs[PreferencesKeys.SPECTRUM_KEY_COLORS]
+                    )
+                },
                 keyLabelSize = prefs[PreferencesKeys.KEY_LABEL_SIZE] ?: 100,
                 keyHintSize = prefs[PreferencesKeys.KEY_HINT_SIZE] ?: 100,
                 keyFontBangla = prefs[PreferencesKeys.KEY_FONT_BANGLA] ?: "default",
@@ -618,6 +645,47 @@ class KiebordPreferencesRepository private constructor(
             val current = decodeChaosKeyColors(prefs[PreferencesKeys.CHAOS_KEY_COLORS]).toMutableMap()
             if (color == null) current.remove(keyId) else current[keyId] = color
             prefs[PreferencesKeys.CHAOS_KEY_COLORS] = encodeChaosKeyColors(current)
+        }
+    }
+
+    suspend fun updateSpectrumPalette(paletteId: String) {
+        context.kiebordDataStore.edit {
+            it[PreferencesKeys.SPECTRUM_PALETTE] = paletteId
+            // Picking the original set brings back the theme's own arrangement too
+            if (paletteId == "original") it.remove(PreferencesKeys.SPECTRUM_SEED)
+        }
+    }
+
+    /** Picks a color set and a new arrangement at the same time (the "Random" button). */
+    suspend fun randomizeSpectrum(paletteId: String) {
+        context.kiebordDataStore.edit {
+            it[PreferencesKeys.SPECTRUM_PALETTE] = paletteId
+            it[PreferencesKeys.SPECTRUM_SEED] = kotlin.random.Random.nextInt(1, Int.MAX_VALUE)
+        }
+    }
+
+    /** Same colors, new arrangement. */
+    suspend fun shuffleSpectrum() {
+        context.kiebordDataStore.edit {
+            it[PreferencesKeys.SPECTRUM_SEED] = kotlin.random.Random.nextInt(1, Int.MAX_VALUE)
+        }
+    }
+
+    /** Sets one Orbit Spectrum key's color, or clears it when [color] is null. */
+    suspend fun updateSpectrumKeyColor(keyId: String, color: Int?) {
+        context.kiebordDataStore.edit { prefs ->
+            val current = decodeChaosKeyColors(prefs[PreferencesKeys.SPECTRUM_KEY_COLORS]).toMutableMap()
+            if (color == null) current.remove(keyId) else current[keyId] = color
+            prefs[PreferencesKeys.SPECTRUM_KEY_COLORS] = encodeChaosKeyColors(current)
+        }
+    }
+
+    /** Back to Orbit Spectrum's original colors. */
+    suspend fun resetSpectrum() {
+        context.kiebordDataStore.edit {
+            it.remove(PreferencesKeys.SPECTRUM_PALETTE)
+            it.remove(PreferencesKeys.SPECTRUM_SEED)
+            it.remove(PreferencesKeys.SPECTRUM_KEY_COLORS)
         }
     }
 
@@ -1114,6 +1182,7 @@ class KiebordPreferencesRepository private constructor(
         private const val RUNTIME_PREFS_NAME = "kiebord_runtime"
         private const val KEY_MIGRATED_SETTINGS_TO_DE = "migrated_settings_to_de"
         private const val KEY_LAST_THEME = "last_known_theme"
+        private const val KEY_LAST_SPECTRUM = "last_spectrum_colors"
         private const val KEY_MIGRATED_RUNTIME_TO_DE = "migrated_runtime_to_de"
 
         @Volatile

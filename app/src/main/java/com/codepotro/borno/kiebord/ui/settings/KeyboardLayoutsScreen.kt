@@ -1097,7 +1097,7 @@ private fun KeyboardLayoutPreviewItem(
 ) {
     val colors = LocalSettingsColors.current
     val context = LocalContext.current
-    val currentScheme = remember(context, preferences.theme) {
+    val currentScheme = remember(context, preferences.theme, preferences.spectrumPalette, preferences.spectrumSeed, preferences.spectrumKeyColors) {
         com.codepotro.borno.theme.ThemeRepository.getInstance(context).getColorScheme(preferences.theme)
     }
 

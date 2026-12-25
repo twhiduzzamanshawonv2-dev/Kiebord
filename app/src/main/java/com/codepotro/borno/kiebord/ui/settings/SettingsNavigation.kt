@@ -14,6 +14,7 @@ sealed class SettingsScreen {
     data object ChaosKeyColors : SettingsScreen()
     data object KeyFonts : SettingsScreen()
     data object EmojiStyle : SettingsScreen()
+    data object SpectrumColors : SettingsScreen()
     data object SmartGestures : SettingsScreen()
     data object CorrectionsSuggestions : SettingsScreen()
     data object PersonalDictionary : SettingsScreen()

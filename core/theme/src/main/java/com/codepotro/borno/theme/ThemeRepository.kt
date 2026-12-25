@@ -1,5 +1,7 @@
 package com.codepotro.borno.theme
 
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.luminance
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -224,6 +226,62 @@ class ThemeRepository private constructor(private val context: Context) {
         return originalThemes.containsKey(cid) || richThemes.containsKey(cid) ||
             bundledThemes.containsKey(cid) || customThemes.containsKey(cid)
     }
+
+    // ---- Orbit Spectrum: per-key colors the user can change in settings ----
+
+    @Volatile
+    private var spectrumOriginal: KeyboardThemeSpec? = null
+
+    @Volatile
+    private var spectrumApplied: Map<String, Int>? = null
+
+    /** Orbit Spectrum's own key colors (key id -> ARGB), in the order the theme lists them. */
+    fun spectrumBaseColors(): Map<String, Int> {
+        val spec = spectrumOriginal ?: richThemes[ORBIT_SPECTRUM_ID] ?: return emptyMap()
+        val out = LinkedHashMap<String, Int>()
+        for ((key, style) in spec.perKeyOverrides) {
+            val bg = style.background ?: continue
+            val color = ThemeColorUtils.parseHexColor(bg)
+            if (color != androidx.compose.ui.graphics.Color.Unspecified) out[key] = color.toArgb()
+        }
+        return out
+    }
+
+    /**
+     * Recolors Orbit Spectrum's keys. [colors] maps key id -> ARGB background; text on each key
+     * is switched between light and dark so it stays readable. Null restores the original look.
+     * Returns true when the theme changed.
+     */
+    @Synchronized
+    fun setSpectrumKeyColors(colors: Map<String, Int>?): Boolean {
+        if (colors == spectrumApplied) return false
+        val original = spectrumOriginal ?: richThemes[ORBIT_SPECTRUM_ID]?.also { spectrumOriginal = it } ?: return false
+        val spec = if (colors.isNullOrEmpty()) {
+            original
+        } else {
+            val light = "#FFEFE7E5"
+            val dark = "#FF101318"
+            val overrides = original.perKeyOverrides.mapValues { (key, style) ->
+                val argb = colors[key] ?: return@mapValues style
+                val bg = androidx.compose.ui.graphics.Color(argb)
+                val fg = if (bg.luminance() > 0.42f) dark else light
+                style.copy(
+                    background = hex(argb),
+                    foreground = fg,
+                    pressedBackground = fg,
+                    flatForeground = fg
+                )
+            }
+            original.copy(perKeyOverrides = overrides)
+        }
+        richThemes[ORBIT_SPECTRUM_ID] = spec
+        bundledThemes[ORBIT_SPECTRUM_ID] = spec.toCustomThemeDef()
+        schemeCache.remove(ORBIT_SPECTRUM_ID)
+        spectrumApplied = colors?.takeIf { it.isNotEmpty() }
+        return true
+    }
+
+    private fun hex(argb: Int): String = String.format("#%08X", argb)
 
     fun getRichTheme(id: String): KeyboardThemeSpec? {
         reloadIfLoadedWhileLocked()
@@ -822,6 +880,9 @@ class ThemeRepository private constructor(private val context: Context) {
     }
 
     companion object {
+        /** Built-in theme whose key colors can be edited in settings. */
+        const val ORBIT_SPECTRUM_ID = "kiebord_orbit_spectrum"
+
         @Volatile
         private var instance: ThemeRepository? = null
 

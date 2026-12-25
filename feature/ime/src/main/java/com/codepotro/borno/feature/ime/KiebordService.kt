@@ -465,6 +465,7 @@ class KiebordService : InputMethodService() {
         try {
             val initialPrefs = preferencesRepo.getInitialPreferences()
             preferencesState = preferencesState.copy(theme = initialPrefs.theme)
+            com.codepotro.borno.feature.ime.ui.SpectrumStyle.sync(this, initialPrefs)
             val bootDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
             val themeRepo = com.codepotro.borno.theme.ThemeRepository.getInstance(this)
             if (themeRepo.hasTheme(initialPrefs.theme)) {
@@ -590,6 +591,7 @@ class KiebordService : InputMethodService() {
         val themeRepo = com.codepotro.borno.theme.ThemeRepository.getInstance(this@KiebordService)
         // If the chosen theme can't be loaded yet (imported theme while the phone is locked),
         // keep the theme already on screen instead of flashing the default one.
+        com.codepotro.borno.feature.ime.ui.SpectrumStyle.sync(this@KiebordService, prefs)
         if (themeRepo.hasTheme(prefs.theme) || !hasAppliedTheme) {
             colorScheme = com.codepotro.borno.feature.ime.ui.ChaosMode.applyBackground(themeRepo.getColorScheme(prefs.theme, this@KiebordService, isDark = isDark), prefs)
             hasAppliedTheme = themeRepo.hasTheme(prefs.theme)

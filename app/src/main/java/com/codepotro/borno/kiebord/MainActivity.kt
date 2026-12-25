@@ -124,6 +124,11 @@ class MainActivity : ComponentActivity() {
                     .updateLearnThreshold(preferences.learnedWordsMinOccurrences)
             }
 
+            // Recolor Orbit Spectrum before any screen below draws a theme preview
+            remember(preferences.spectrumPalette, preferences.spectrumSeed, preferences.spectrumKeyColors) {
+                com.codepotro.borno.feature.ime.ui.SpectrumStyle.sync(applicationContext, preferences)
+            }
+
             val chaosConfig = com.codepotro.borno.feature.ime.ui.ChaosConfig.from(preferences)
             val keyLabelWeight = preferences.keyLabelWeight
             val keyLabelSize = preferences.keyLabelSize
@@ -561,6 +566,9 @@ fun KiebordSettingsApp(
                             onOpenThemeDesigner = { editingThemeId ->
                                 navigateTo(SettingsScreen.ThemeDesigner(editingThemeId))
                             },
+                            onEditSpectrumColors = {
+                                navigateTo(SettingsScreen.SpectrumColors)
+                            },
                             onBack = navigateBack
                         )
                     }
@@ -772,6 +780,31 @@ fun KiebordSettingsApp(
                             },
                             onResetLook = {
                                 scope.launch { preferencesRepo.resetChaosLook() }
+                            },
+                            onBack = navigateBack
+                        )
+                    }
+
+                    is SettingsScreen.SpectrumColors -> {
+                        com.codepotro.borno.kiebord.ui.settings.SpectrumColorsScreen(
+                            preferences = preferences,
+                            onUseTheme = {
+                                scope.launch { preferencesRepo.updateTheme(com.codepotro.borno.feature.ime.ui.SpectrumStyle.THEME_ID) }
+                            },
+                            onUpdatePalette = { paletteId ->
+                                scope.launch { preferencesRepo.updateSpectrumPalette(paletteId) }
+                            },
+                            onRandom = { paletteId ->
+                                scope.launch { preferencesRepo.randomizeSpectrum(paletteId) }
+                            },
+                            onShuffle = {
+                                scope.launch { preferencesRepo.shuffleSpectrum() }
+                            },
+                            onSetKeyColor = { keyId, color ->
+                                scope.launch { preferencesRepo.updateSpectrumKeyColor(keyId, color) }
+                            },
+                            onReset = {
+                                scope.launch { preferencesRepo.resetSpectrum() }
                             },
                             onBack = navigateBack
                         )

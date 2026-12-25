@@ -60,7 +60,10 @@ internal fun ChaosKeyboardPreview(
     val colors = LocalSettingsColors.current
     val context = LocalContext.current
     val isDark = isSystemInDarkTheme()
-    val scheme = remember(preferences.theme, preferences.chaosMode, preferences.chaosBackground, isDark) {
+    val scheme = remember(
+        preferences.theme, preferences.chaosMode, preferences.chaosBackground, isDark,
+        preferences.spectrumPalette, preferences.spectrumSeed, preferences.spectrumKeyColors
+    ) {
         ChaosMode.applyBackground(
             ThemeRepository.getInstance(context).getColorScheme(preferences.theme, context, isDark = isDark),
             preferences
@@ -341,7 +344,7 @@ fun ChaosModeScreen(
 }
 
 @Composable
-private fun ChaosPaletteOption(
+internal fun ChaosPaletteOption(
     name: String,
     swatches: List<Color>,
     selected: Boolean,
@@ -487,11 +490,12 @@ fun ChaosKeyColorsScreen(
 }
 
 @Composable
-private fun ChaosColorPickerDialog(
+internal fun ChaosColorPickerDialog(
     keyLabel: String,
     current: Color?,
     onPick: (Color?) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    clearLabel: String = "Random"
 ) {
     val colors = LocalSettingsColors.current
     var hex by remember {
@@ -556,7 +560,7 @@ private fun ChaosColorPickerDialog(
         },
         dismissButton = {
             Row {
-                TextButton(onClick = { onPick(null) }) { Text("Random") }
+                TextButton(onClick = { onPick(null) }) { Text(clearLabel) }
                 TextButton(onClick = onDismiss) { Text("Cancel") }
             }
         }

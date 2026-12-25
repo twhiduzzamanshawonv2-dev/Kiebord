@@ -102,13 +102,17 @@ fun AppearanceThemesScreen(
     pendingImportUri: Uri? = null,
     onClearPendingImportUri: () -> Unit = {},
     onOpenThemeDesigner: (editingThemeId: String?) -> Unit = {},
+    onEditSpectrumColors: () -> Unit = {},
     onBack: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val themeRepo = remember(context) { ThemeRepository.getInstance(context) }
     var reloadTrigger by remember { mutableStateOf(0) }
     val isSystemDark = isSystemInDarkTheme()
-    val allThemes = remember(reloadTrigger, isSystemDark) { themeRepo.getAvailableThemes(context, isDark = isSystemDark) }
+    val allThemes = remember(
+        reloadTrigger, isSystemDark,
+        preferences.spectrumPalette, preferences.spectrumSeed, preferences.spectrumKeyColors
+    ) { themeRepo.getAvailableThemes(context, isDark = isSystemDark) }
 
     val scrollState = rememberScrollState()
     var previewThemeOption by remember { mutableStateOf<ThemeOptionItem?>(null) }
@@ -409,7 +413,12 @@ fun AppearanceThemesScreen(
                     onUpdateShowKeyShadows(previewShowKeyShadows)
                     previewThemeOption = null
                 },
-                onEditTheme = if (currentPreview.isCustom && com.codepotro.borno.theme.designer.ThemeDesignerRegistry.isAvailable) {
+                onEditTheme = if (currentPreview.id == ThemeRepository.ORBIT_SPECTRUM_ID) {
+                    {
+                        previewThemeOption = null
+                        onEditSpectrumColors()
+                    }
+                } else if (currentPreview.isCustom && com.codepotro.borno.theme.designer.ThemeDesignerRegistry.isAvailable) {
                     {
                         val targetId = currentPreview.id
                         previewThemeOption = null

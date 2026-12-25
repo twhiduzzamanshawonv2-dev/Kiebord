@@ -25,6 +25,9 @@ data class KiebordPreferences(
     val keyLabelWeight: Int = 500, // 100 (thin) - 900 (black)
     val keyFontEnglish: String = "default",
     val emojiStyle: String = "system", // system, noto, noto3d
+    val spectrumPalette: String = "original", // Orbit Spectrum key color set
+    val spectrumSeed: Int = 0, // 0 = the theme's own arrangement
+    val spectrumKeyColors: Map<String, Int> = emptyMap(), // Orbit Spectrum key id -> ARGB
     val keyLabelSize: Int = 100, // percent, 60 - 160
     val keyHintSize: Int = 100, // percent, 60 - 160
     val keyFontBangla: String = "default",

@@ -721,13 +721,7 @@ fun EmojiStyleScreen(
             .verticalScroll(rememberScrollState())
             .padding(bottom = 32.dp)
     ) {
-        Text(
-            text = "Changes how emoji look inside the keyboard: the emoji panel, emoji search and suggestions. " +
-                "Apps you send emoji to still show them in their own style.",
-            fontSize = 13.sp,
-            color = colors.textSecondary,
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
-        )
+        Spacer(modifier = Modifier.height(12.dp))
         SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
             styles.forEachIndexed { index, style ->
                 val shape = remember(index) { getGroupItemShape(groupPositionFor(index, styles.lastIndex)) }
@@ -771,11 +765,5 @@ fun EmojiStyleScreen(
                 }
             }
         }
-        Text(
-            text = "A new choice applies the next time you open the emoji panel.",
-            fontSize = 12.sp,
-            color = colors.textSecondary,
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
-        )
     }
 }

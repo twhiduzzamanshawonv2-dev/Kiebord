@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Backspace
@@ -250,14 +252,36 @@ fun EmojiPanelView(
                 .weight(1f)
         ) {
             val totalWidthDp = maxWidth
-            // Dynamic column calculation:
-            // Standard emoji cell is ~38-42dp wide.
-            // In portrait (~360-412dp), this yields 9-10 columns.
-            // In landscape (~700-1000dp), this yields 17-25 columns, keeping emojis at normal size!
-            // Leave room for the 4dp side padding so cells stay square and evenly spaced
-            val calculatedColumns = remember(totalWidthDp) {
-                ((totalWidthDp - 8.dp) / 40.dp).toInt().coerceIn(8, 25)
+            val panelContext = LocalContext.current
+            val panelDensity = androidx.compose.ui.platform.LocalDensity.current
+            // The AndroidX picker draws each emoji into an off-screen bitmap at 30sp and then
+            // stretches it to the cell WITHOUT smoothing, which made emoji edges jagged.
+            // So the grid is sized to make every cell exactly that bitmap plus the gap
+            // (emoji_picker_emoji_view_padding): emoji are then drawn 1:1, sharp, with
+            // even spacing left-right and top-bottom.
+            val emojiBitmapPx = remember(panelContext.resources.configuration.fontScale, panelDensity.density) {
+                val paint = android.text.TextPaint(
+                    android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.FILTER_BITMAP_FLAG
+                ).apply {
+                    textSize = TypedValue.applyDimension(
+                        TypedValue.COMPLEX_UNIT_SP, 30f, panelContext.resources.displayMetrics
+                    )
+                }
+                paint.fontMetricsInt.let { it.bottom - it.top }
             }
+            val emojiGapPx = remember(panelDensity.density) {
+                panelContext.resources.getDimensionPixelSize(
+                    androidx.emoji2.emojipicker.R.dimen.emoji_picker_emoji_view_padding
+                )
+            }
+            val cellPx = emojiBitmapPx + emojiGapPx
+            val availableWidthPx = with(panelDensity) { (totalWidthDp - 8.dp).roundToPx() }
+            val calculatedColumns = remember(availableWidthPx, cellPx) {
+                (availableWidthPx / cellPx).coerceIn(6, 25)
+            }
+            // Exact grid width (+1px so integer division can't round a cell down);
+            // never wider than the space available.
+            val gridWidthPx = (calculatedColumns * cellPx + 1).coerceAtMost(availableWidthPx)
 
             AndroidView(
                 factory = {
@@ -287,10 +311,20 @@ fun EmojiPanelView(
                     attachHeaderControls(picker, onClose, onOpenSearch, colorScheme)
                 },
                 modifier = Modifier
-                    .fillMaxWidth()
                     .fillMaxHeight()
-                    .padding(horizontal = 4.dp)
                     .padding(top = 2.dp)
+                    .align(Alignment.TopCenter)
+                    // the gap sits to the right of each cell, so shift by half a gap to centre the grid
+                    .offset { androidx.compose.ui.unit.IntOffset(emojiGapPx / 2, 0) }
+                    .layout { measurable, constraints ->
+                        val placeable = measurable.measure(
+                            androidx.compose.ui.unit.Constraints.fixed(
+                                gridWidthPx.coerceAtMost(constraints.maxWidth),
+                                constraints.maxHeight
+                            )
+                        )
+                        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                    }
             )
         }
 

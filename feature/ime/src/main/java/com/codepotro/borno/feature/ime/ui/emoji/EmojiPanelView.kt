@@ -84,7 +84,6 @@ private fun attachHeaderControls(
         val headerHeightPx = header.layoutParams?.height?.takeIf { it > 0 }
         val btnSizePx = (headerHeightPx ?: (40 * density).toInt()).coerceIn((34 * density).toInt(), (44 * density).toInt())
         val iconPadPx = (9 * density).toInt()
-        val edgeMarginPx = (4 * density).toInt()
 
         val topNavRow = LinearLayout(context).apply {
             tag = "kiebord_emoji_nav"
@@ -94,7 +93,7 @@ private fun attachHeaderControls(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 header.layoutParams?.height ?: ViewGroup.LayoutParams.WRAP_CONTENT
             )
-            setPadding(0, 0, edgeMarginPx, 0)
+            setPadding(0, 0, 0, 0)
         }
 
         val outValue = TypedValue()
@@ -139,12 +138,13 @@ private fun attachHeaderControls(
             setOnClickListener { onOpenSearch() }
         }
 
-        val backParams = LinearLayout.LayoutParams(btnSizePx, btnSizePx).apply {
+        // Back, search and the 10 category tabs all get the same width: the row is split into
+        // 12 equal parts (back 1, search 1, tabs 10).
+        val backParams = LinearLayout.LayoutParams(0, btnSizePx, 1f).apply {
             gravity = Gravity.CENTER_VERTICAL
         }
-        val searchParams = LinearLayout.LayoutParams(btnSizePx, btnSizePx).apply {
+        val searchParams = LinearLayout.LayoutParams(0, btnSizePx, 1f).apply {
             gravity = Gravity.CENTER_VERTICAL
-            marginEnd = edgeMarginPx
         }
 
         topNavRow.addView(backBtn, backParams)
@@ -153,8 +153,9 @@ private fun attachHeaderControls(
         header.layoutParams = LinearLayout.LayoutParams(
             0,
             ViewGroup.LayoutParams.MATCH_PARENT,
-            1f
+            EMOJI_CATEGORY_TAB_COUNT.toFloat()
         ).apply { gravity = Gravity.CENTER_VERTICAL }
+        header.setPadding(0, header.paddingTop, 0, header.paddingBottom)
         topNavRow.addView(header)
 
         // Share the row equally between the category tabs: every tab gets

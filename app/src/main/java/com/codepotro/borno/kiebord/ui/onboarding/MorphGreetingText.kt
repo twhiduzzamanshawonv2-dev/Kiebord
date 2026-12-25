@@ -135,11 +135,14 @@ fun MorphGreetingText(
                 val totalFrom = rawClustersFrom.size
                 val wholeWidthFrom = paint.measureText(fromWord)
                 val startXFrom = if (centerAligned) (w - wholeWidthFrom) / 2f else 0f
-                var charXFrom = startXFrom
+                // Each letter is placed where it sits in the whole word (with kerning), so the
+                // moving letters line up exactly with the finished word: no jump at the end.
+                var offsetFrom = 0
 
                 for (i in rawClustersFrom.indices) {
                     val cluster = rawClustersFrom[i]
-                    val clusterWidth = paint.measureText(cluster)
+                    val charXFrom = startXFrom + paint.measureText(fromWord, 0, offsetFrom)
+                    offsetFrom += cluster.length
                     val delay = if (totalFrom > 1) (i.toFloat() / (totalFrom - 1)) * maxStagger else 0f
                     val localP = ((p - delay) / (1f - maxStagger)).coerceIn(0f, 1f)
                     val easedP = exitEasing.transform(localP)
@@ -151,20 +154,20 @@ fun MorphGreetingText(
                         val dy = -moveDistancePx * easedP
                         drawText(cluster, charXFrom, baseline + dy, paint)
                     }
-                    charXFrom += clusterWidth
                 }
 
                 // 2. Entering characters: cascade upward from below and fade in
                 val totalTo = rawClustersTo.size
                 val wholeWidthTo = paint.measureText(toWord)
                 val startXTo = if (centerAligned) (w - wholeWidthTo) / 2f else 0f
-                var charXTo = startXTo
+                var offsetTo = 0
 
                 val enterGlobalP = ((p - 0.12f) / 0.88f).coerceIn(0f, 1f)
 
                 for (i in rawClustersTo.indices) {
                     val cluster = rawClustersTo[i]
-                    val clusterWidth = paint.measureText(cluster)
+                    val charXTo = startXTo + paint.measureText(toWord, 0, offsetTo)
+                    offsetTo += cluster.length
                     val delay = if (totalTo > 1) (i.toFloat() / (totalTo - 1)) * maxStagger else 0f
                     val localP = ((enterGlobalP - delay) / (1f - maxStagger)).coerceIn(0f, 1f)
                     val easedP = enterEasing.transform(localP)
@@ -176,7 +179,6 @@ fun MorphGreetingText(
                         val dy = moveDistancePx * (1f - easedP)
                         drawText(cluster, charXTo, baseline + dy, paint)
                     }
-                    charXTo += clusterWidth
                 }
             }
         }

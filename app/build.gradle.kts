@@ -50,7 +50,9 @@ android {
     }
 
     androidResources {
-        noCompress += listOf("dict")
+        // Fonts stay uncompressed so Android maps them from the APK instead of
+        // unpacking a copy into memory (emoji fonts are ~10 MB each).
+        noCompress += listOf("dict", "ttf")
     }
 
     compileOptions {

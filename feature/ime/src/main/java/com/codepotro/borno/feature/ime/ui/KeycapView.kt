@@ -204,14 +204,22 @@ fun KeycapView(
     } else null
     // Bottom row (?123 , space . enter) stays straight unless the user chose to rotate it
     val chaosRotates = chaosActive && (!isBottomRow || chaosConfig.rotateBottomRow)
-    val chaosRotation = Modifier.then(
+    // Cached per key: angles only change when the key, its position or the chaos settings change
+    val chaosRotation = remember(chaosConfig, chaosRotates, key, rowIndex, keyIndex) {
         if (chaosRotates) Modifier.rotate(ChaosMode.rotation(key, rowIndex, keyIndex)) else Modifier
-    )
-    val chaosBadgeRotation = Modifier.then(
+    }
+    val chaosBadgeRotation = remember(chaosConfig, chaosHintsActive, chaosRotates, key, rowIndex, keyIndex) {
         if (chaosHintsActive && chaosRotates) Modifier.rotate(ChaosMode.rotation(key, rowIndex, keyIndex, salt = 99)) else Modifier
-    )
+    }
     val foregroundColor = chaosColor ?: keyVisual.foregroundColor
     val displaySymbolLabel = key.displayLabel(shiftState)
+    // Font lookup cached per label instead of on every redraw
+    val themeFontFamily = KiebordTheme.fontFamily
+    val englishFontId = KeyLabelStyle.englishFontId
+    val banglaFontId = KeyLabelStyle.banglaFontId
+    val labelFontFamily = remember(displaySymbolLabel, themeFontFamily, englishFontId, banglaFontId) {
+        KeyLabelStyle.fontFor(displaySymbolLabel, themeFontFamily)
+    }
 
     // Key shape: stadium pills for action/sym keys or custom pill/radius specs from theme
     val isPillColoredKey = key.type == KeyType.SPACE || key.type == KeyType.SYMBOLS || key.type == KeyType.ACTION
@@ -913,12 +921,12 @@ fun KeycapView(
                     color = foregroundColor,
                     fontSize = textSize,
                     fontWeight = if (key.type == KeyType.SYMBOLS) KeyLabelStyle.heavier(200) else KeyLabelStyle.labelWeight,
-                    fontFamily = KeyLabelStyle.fontFor(displaySymbolLabel, KiebordTheme.fontFamily),
+                    fontFamily = labelFontFamily,
                     maxLines = if (isMultiline) 2 else 1,
                     softWrap = isMultiline,
                     modifier = (if (verticalShift > 0.dp) Modifier.offset(y = verticalShift) else Modifier).then(chaosRotation),
                     style = androidx.compose.ui.text.TextStyle(
-                        fontFamily = KeyLabelStyle.fontFor(displaySymbolLabel, KiebordTheme.fontFamily),
+                        fontFamily = labelFontFamily,
                         platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false),
                         lineHeight = if (isMultiline) (12f * fontScaleFactor).sp else textSize,
                         lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
@@ -1012,7 +1020,7 @@ fun KeycapView(
                     color = popupFg,
                     fontSize = (popupFontSize * scaleFactor * KeyLabelStyle.sizeScale).coerceIn(16f, 44f).sp,
                     fontWeight = KeyLabelStyle.heavier(100),
-                    fontFamily = KeyLabelStyle.fontFor(displaySymbolLabel, KiebordTheme.fontFamily),
+                    fontFamily = labelFontFamily,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     style = androidx.compose.ui.text.TextStyle(
                         platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false),

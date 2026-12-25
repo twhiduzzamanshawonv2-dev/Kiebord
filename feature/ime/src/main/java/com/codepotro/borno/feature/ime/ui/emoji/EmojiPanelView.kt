@@ -87,7 +87,7 @@ private fun attachHeaderControls(
         // No side padding on the buttons: each one is only 1/12 of the row wide.
         val navIconPx = (23 * density).toInt()
         // Space before the first and after the last icon, like the toolbar
-        val rowEdgePx = (12 * density).toInt()
+        val rowEdgePx = (8 * density).toInt()
         val iconPadPx = ((btnSizePx - navIconPx) / 2).coerceAtLeast(0)
 
         val topNavRow = LinearLayout(context).apply {

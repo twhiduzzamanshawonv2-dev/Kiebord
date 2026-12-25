@@ -35,7 +35,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -92,7 +91,7 @@ private fun attachHeaderControls(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 header.layoutParams?.height ?: ViewGroup.LayoutParams.WRAP_CONTENT
             )
-            setPadding(edgeMarginPx, 0, edgeMarginPx, 0)
+            setPadding(0, 0, edgeMarginPx, 0)
         }
 
         val outValue = TypedValue()
@@ -272,22 +271,41 @@ fun EmojiPanelView(
             val minGapPx = with(panelDensity) { 8.dp.roundToPx() }
             val fullWidthPx = with(panelDensity) { maxWidth.roundToPx() }
             val calculatedColumns = remember(fullWidthPx, emojiBitmapPx, minGapPx) {
-                ((fullWidthPx - minGapPx) / (emojiBitmapPx + minGapPx)).coerceIn(6, 25)
+                (fullWidthPx / (emojiBitmapPx + minGapPx)).coerceIn(6, 25)
             }
-            // n cells of (bitmap + gap) plus one gap of margin on the left fill the width exactly
-            val cellPx = (fullWidthPx + emojiBitmapPx) / (calculatedColumns + 1)
+            // Each cell = emoji + gap, and the picker draws the emoji at the cell's left with the
+            // gap on its right. Cells fill the full width; the gap is sized so every emoji is
+            // drawn at its exact size (sharp). The grid is moved half a gap to the right and
+            // allowed to run half a gap past the right edge, so both sides get half a gap,
+            // the same as the space between emoji.
+            val cellPx = fullWidthPx / calculatedColumns
             val emojiGapPx = (cellPx - emojiBitmapPx).coerceAtLeast(0)
-            val gridStartPaddingPx = (fullWidthPx - calculatedColumns * cellPx).coerceAtLeast(0)
+            val leftoverPx = fullWidthPx - calculatedColumns * cellPx
+            val gridStartPx = (leftoverPx + emojiGapPx) / 2
+            val gridOverhangPx = ((emojiGapPx - leftoverPx) / 2).coerceAtLeast(0)
             emojiGapHolder[0] = emojiGapPx
 
-            // The picker is given exactly columns x cell of width, so every cell is exactly
-            // (emoji + gap) and each emoji is drawn at its real size, with smooth edges.
-            val gridWidthPx = calculatedColumns * cellPx
+            // Applied the moment the emoji grid view is created (it appears only after the emoji
+            // list has loaded), and before the picker measures its cells.
+            fun applyGridSpacing(picker: EmojiPickerView) {
+                val body = picker.findViewById<View>(androidx.emoji2.emojipicker.R.id.emoji_picker_body) ?: return
+                if (body.paddingLeft != gridStartPx || body.paddingRight != 0) {
+                    body.setPadding(gridStartPx, body.paddingTop, 0, body.paddingBottom)
+                }
+                (body as? ViewGroup)?.clipToPadding = false
+                val lp = body.layoutParams as? ViewGroup.MarginLayoutParams ?: return
+                if (lp.rightMargin != -gridOverhangPx || lp.marginEnd != -gridOverhangPx) {
+                    lp.rightMargin = -gridOverhangPx
+                    lp.marginEnd = -gridOverhangPx
+                    body.layoutParams = lp
+                }
+            }
 
             AndroidView(
                 factory = {
                     EmojiPickerView(themedContext).apply {
                         isHapticFeedbackEnabled = true
+                        applyGridSpacing(this)
                         emojiGridColumns = calculatedColumns
                         setOnEmojiPickedListener { item ->
                             onEmojiSelected(item.emoji)
@@ -295,6 +313,7 @@ fun EmojiPanelView(
 
                         setOnHierarchyChangeListener(object : ViewGroup.OnHierarchyChangeListener {
                             override fun onChildViewAdded(parent: View?, child: View?) {
+                                applyGridSpacing(this@apply)
                                 attachHeaderControls(this@apply, onClose, onOpenSearch, colorScheme)
                             }
                             override fun onChildViewRemoved(parent: View?, child: View?) {}
@@ -306,24 +325,16 @@ fun EmojiPanelView(
                     }
                 },
                 update = { picker ->
+                    applyGridSpacing(picker)
                     if (picker.emojiGridColumns != calculatedColumns) {
                         picker.emojiGridColumns = calculatedColumns
                     }
                     attachHeaderControls(picker, onClose, onOpenSearch, colorScheme)
                 },
                 modifier = Modifier
+                    .fillMaxWidth()
                     .fillMaxHeight()
                     .padding(top = 2.dp)
-                    .layout { measurable, constraints ->
-                        val width = gridWidthPx.coerceAtMost(constraints.maxWidth)
-                        val placeable = measurable.measure(
-                            androidx.compose.ui.unit.Constraints.fixed(width, constraints.maxHeight)
-                        )
-                        // the small left-over width goes on the left; each cell's gap is on its right
-                        layout(constraints.maxWidth, placeable.height) {
-                            placeable.place(gridStartPaddingPx, 0)
-                        }
-                    }
             )
         }
 

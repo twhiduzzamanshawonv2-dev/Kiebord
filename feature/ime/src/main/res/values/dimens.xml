@@ -2,4 +2,10 @@
 <resources>
     <!-- Override EmojiPickerView emoji cell padding so emojis are comfortably sized and not oversized -->
     <dimen name="emoji_picker_emoji_view_padding">8dp</dimen>
+
+    <!-- Category tabs: 10 tabs plus the back and search buttons must fit in one row.
+         Narrow slots here; wider screens get wider slots (values-w380dp etc). -->
+    <dimen name="emoji_picker_header_icon_holder_width">26dp</dimen>
+    <dimen name="emoji_picker_header_icon_underline_width">20dp</dimen>
+    <dimen name="emoji_picker_header_padding">2dp</dimen>
 </resources>

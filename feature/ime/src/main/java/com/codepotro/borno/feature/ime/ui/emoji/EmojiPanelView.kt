@@ -68,7 +68,8 @@ private fun attachHeaderControls(
     picker: EmojiPickerView,
     onClose: () -> Unit,
     onOpenSearch: () -> Unit,
-    colorScheme: KeyboardColorScheme
+    colorScheme: KeyboardColorScheme,
+    titleStartPx: Int = 0
 ) {
     try {
         val header = picker.findViewById<View>(androidx.emoji2.emojipicker.R.id.emoji_picker_header) ?: return
@@ -86,7 +87,9 @@ private fun attachHeaderControls(
         // Same icon size as the keyboard toolbar (23dp) for back, search and the category tabs.
         // No side padding on the buttons: each one is only 1/12 of the row wide.
         val navIconPx = (23 * density).toInt()
-        // Space before the first and after the last icon, like the toolbar
+        // Space before the first and after the last icon: the arrow starts exactly where the
+        // category titles ("RECENTLY USED") start, and the flag ends the same distance from the
+        // right edge. Worked out from the row width once it is known (see below).
         val rowEdgePx = (8 * density).toInt()
         val iconPadPx = ((btnSizePx - navIconPx) / 2).coerceAtLeast(0)
 
@@ -183,6 +186,23 @@ private fun attachHeaderControls(
             tabs.addOnLayoutChangeListener { v, l, _, r, _, oldL, _, oldR, _ ->
                 if (r - l != oldR - oldL) {
                     for (i in 0 until tabs.childCount) sizeTab(tabs.getChildAt(i))
+                    v.post { v.requestLayout() }
+                }
+            }
+        }
+
+        if (titleStartPx > 0) {
+            // The 24-unit icons have about 4 units of empty space inside on each side
+            val innerPx = navIconPx * 4 / 24
+            topNavRow.addOnLayoutChangeListener { v, l, _, r, _, oldL, _, oldR, _ ->
+                val w = r - l
+                if (w <= 0 || w == oldR - oldL && v.paddingLeft != rowEdgePx) return@addOnLayoutChangeListener
+                // icon box left = edge + (slot - icon) / 2 with slot = (w - 2 * edge) / 12;
+                // solve for the edge that puts the arrow's visible left at titleStartPx
+                val boxLeft = titleStartPx - innerPx
+                val edge = (((boxLeft - w / 24f + navIconPx / 2f) * 12f) / 11f).toInt().coerceAtLeast(0)
+                if (v.paddingLeft != edge || v.paddingRight != edge) {
+                    v.setPadding(edge, 0, edge, 0)
                     v.post { v.requestLayout() }
                 }
             }
@@ -318,6 +338,8 @@ fun EmojiPanelView(
             val gridStartPx = (leftoverPx + emojiGapPx) / 2
             val gridOverhangPx = ((emojiGapPx - leftoverPx) / 2).coerceAtLeast(0)
             emojiGapHolder[0] = emojiGapPx
+            // Where the category titles ("RECENTLY USED") start: grid start + the title's own 7dp
+            val titleStartPx = gridStartPx + with(panelDensity) { 7.dp.roundToPx() }
 
             // Applied the moment the emoji grid view is created (it appears only after the emoji
             // list has loaded), and before the picker measures its cells.
@@ -348,13 +370,13 @@ fun EmojiPanelView(
                         setOnHierarchyChangeListener(object : ViewGroup.OnHierarchyChangeListener {
                             override fun onChildViewAdded(parent: View?, child: View?) {
                                 applyGridSpacing(this@apply)
-                                attachHeaderControls(this@apply, onClose, onOpenSearch, colorScheme)
+                                attachHeaderControls(this@apply, onClose, onOpenSearch, colorScheme, titleStartPx)
                             }
                             override fun onChildViewRemoved(parent: View?, child: View?) {}
                         })
 
                         post {
-                            attachHeaderControls(this, onClose, onOpenSearch, colorScheme)
+                            attachHeaderControls(this, onClose, onOpenSearch, colorScheme, titleStartPx)
                         }
                     }
                 },
@@ -363,7 +385,7 @@ fun EmojiPanelView(
                     if (picker.emojiGridColumns != calculatedColumns) {
                         picker.emojiGridColumns = calculatedColumns
                     }
-                    attachHeaderControls(picker, onClose, onOpenSearch, colorScheme)
+                    attachHeaderControls(picker, onClose, onOpenSearch, colorScheme, titleStartPx)
                 },
                 modifier = Modifier
                     .fillMaxWidth()

@@ -180,6 +180,8 @@ fun AppearanceThemesScreen(
     }
 
     val otherCategories = listOf(
+        ThemeCategory.BORNO_AMOLED,   // built-in theme packs such as Orbit and Orbit Spectrum
+        ThemeCategory.BORNO_AESTHETIC,
         ThemeCategory.BORNO_GRADIENT,
         ThemeCategory.BORNO_COLORS
     )
@@ -325,7 +327,7 @@ fun AppearanceThemesScreen(
             }
         }
 
-        // 3. Other Categories: Gradients, Colors
+        // 3. Other Categories: Dark & AMOLED (built-in packs), Aesthetic, Gradients, Colors
         for (category in otherCategories) {
             val categoryThemes = allThemes.filter { it.category == category }
             if (categoryThemes.isNotEmpty()) {

@@ -293,6 +293,7 @@ class KiebordService : InputMethodService() {
     private var returnNumberLayout: KeyboardLayoutDef? = null
     private val symbolModeAutoReturn = SymbolModeAutoReturnState()
     private var colorScheme by mutableStateOf(KeyboardColorScheme.DefaultDark)
+    private var hasAppliedTheme = false
     private var navBarInsetBottomPx by mutableIntStateOf(0)
     private var inputComposeView: ComposeView? = null
     private var isImeWindowVisible: Boolean = false
@@ -460,6 +461,17 @@ class KiebordService : InputMethodService() {
     override fun onCreate() {
         super.onCreate()
         preferencesRepo = KiebordPreferencesRepository.getInstance(this)
+        // Draw the last used theme immediately, before the full settings finish loading
+        try {
+            val initialPrefs = preferencesRepo.getInitialPreferences()
+            preferencesState = preferencesState.copy(theme = initialPrefs.theme)
+            val bootDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+            val themeRepo = com.codepotro.borno.theme.ThemeRepository.getInstance(this)
+            if (themeRepo.hasTheme(initialPrefs.theme)) {
+                colorScheme = themeRepo.getColorScheme(initialPrefs.theme, this, isDark = bootDark)
+                hasAppliedTheme = true
+            }
+        } catch (_: Exception) {}
         layoutRepo = LayoutRepository.getInstance(this)
         layoutRepo.onLayoutsChanged = { com.codepotro.borno.theme.PerKeyReferenceLayouts.notifyChanged() }
         com.codepotro.borno.theme.PerKeyReferenceLayouts.registerProvider { layoutRepo.getAllLoadedLayouts() }
@@ -572,7 +584,13 @@ class KiebordService : InputMethodService() {
         )
         (transliterationManager as? GenericTransliterationManager)?.isAutoCorrectEnabled = prefs.phoneticAutoCorrect
         val isDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        colorScheme = com.codepotro.borno.feature.ime.ui.ChaosMode.applyBackground(com.codepotro.borno.theme.ThemeRepository.getInstance(this@KiebordService).getColorScheme(prefs.theme, this@KiebordService, isDark = isDark), prefs)
+        val themeRepo = com.codepotro.borno.theme.ThemeRepository.getInstance(this@KiebordService)
+        // If the chosen theme can't be loaded yet (imported theme while the phone is locked),
+        // keep the theme already on screen instead of flashing the default one.
+        if (themeRepo.hasTheme(prefs.theme) || !hasAppliedTheme) {
+            colorScheme = com.codepotro.borno.feature.ime.ui.ChaosMode.applyBackground(themeRepo.getColorScheme(prefs.theme, this@KiebordService, isDark = isDark), prefs)
+            hasAppliedTheme = themeRepo.hasTheme(prefs.theme)
+        }
         syncNavigationBarAppearance()
         val availableMeta = layoutRepo.getAvailableLayouts().map { it.id }.toSet()
         val enabledIds = prefs.enabledLayoutIds.toList().filter { id ->

@@ -162,7 +162,25 @@ class KiebordPreferencesRepository private constructor(
     }
 
     fun getInitialPreferences(): KiebordPreferences {
-        return KiebordPreferences(setupCompleted = isSetupCompletedSync())
+        return KiebordPreferences(
+            setupCompleted = isSetupCompletedSync(),
+            theme = getLastKnownTheme() ?: KiebordPreferences.THEME_DEFAULT_DARK
+        )
+    }
+
+    /**
+     * The last theme the user picked, kept in a small fast cache that can be read instantly and
+     * while the phone is still locked after a reboot. Used so the keyboard never flashes the
+     * default theme while the main settings are loading (or briefly can't be read).
+     */
+    fun getLastKnownTheme(): String? = runCatching { fastCache.getString(KEY_LAST_THEME, null) }.getOrNull()
+
+    private fun rememberTheme(theme: String) {
+        runCatching {
+            if (fastCache.getString(KEY_LAST_THEME, null) != theme) {
+                fastCache.edit().putString(KEY_LAST_THEME, theme).apply()
+            }
+        }
     }
 
     private object PreferencesKeys {
@@ -283,7 +301,9 @@ class KiebordPreferencesRepository private constructor(
         }
         .map { prefs ->
             KiebordPreferences(
-                theme = prefs[PreferencesKeys.THEME] ?: KiebordPreferences.THEME_DEFAULT_DARK,
+                theme = prefs[PreferencesKeys.THEME]?.also { rememberTheme(it) }
+                    ?: getLastKnownTheme()
+                    ?: KiebordPreferences.THEME_DEFAULT_DARK,
                 keyboardHeightScale = prefs[PreferencesKeys.KEYBOARD_HEIGHT_SCALE] ?: 1.0f,
                 keyboardHeightScaleLandscape = prefs[PreferencesKeys.KEYBOARD_HEIGHT_SCALE_LANDSCAPE] ?: 1.0f,
                 chinPaddingPortraitDp = prefs[PreferencesKeys.CHIN_PADDING_PORTRAIT] ?: 22.0f,
@@ -448,6 +468,7 @@ class KiebordPreferencesRepository private constructor(
 
     // Appearance & Theming mutators
     suspend fun updateTheme(theme: String) {
+        rememberTheme(theme)
         context.kiebordDataStore.edit { it[PreferencesKeys.THEME] = theme }
     }
 
@@ -1073,6 +1094,7 @@ class KiebordPreferencesRepository private constructor(
         private const val LEGACY_STORE_NAME = "kiebord_settings"
         private const val RUNTIME_PREFS_NAME = "kiebord_runtime"
         private const val KEY_MIGRATED_SETTINGS_TO_DE = "migrated_settings_to_de"
+        private const val KEY_LAST_THEME = "last_known_theme"
         private const val KEY_MIGRATED_RUNTIME_TO_DE = "migrated_runtime_to_de"
 
         @Volatile

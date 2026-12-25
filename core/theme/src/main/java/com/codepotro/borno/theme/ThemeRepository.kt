@@ -212,6 +212,19 @@ class ThemeRepository private constructor(private val context: Context) {
         return KeyboardColorScheme.DefaultDark
     }
 
+    /**
+     * True when [id] can be drawn right now. An imported theme can be briefly unavailable (for
+     * example while the phone is still locked after a reboot); callers should then keep showing
+     * the current theme instead of falling back to the default one.
+     */
+    fun hasTheme(id: String): Boolean {
+        reloadIfLoadedWhileLocked()
+        val cid = canonicalId(id)
+        if (cid == DynamicKeyboardTheme.THEME_ADAPTIVE_ID || cid == DynamicKeyboardTheme.THEME_ADAPTIVE_STROKED_ID) return true
+        return originalThemes.containsKey(cid) || richThemes.containsKey(cid) ||
+            bundledThemes.containsKey(cid) || customThemes.containsKey(cid)
+    }
+
     fun getRichTheme(id: String): KeyboardThemeSpec? {
         reloadIfLoadedWhileLocked()
         val cid = canonicalId(id)

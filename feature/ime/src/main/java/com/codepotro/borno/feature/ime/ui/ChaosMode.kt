@@ -278,8 +278,8 @@ object ChaosMode {
     fun applyBackground(scheme: KeyboardColorScheme, prefs: KiebordPreferences): KeyboardColorScheme {
         if (!prefs.chaosMode) return scheme
         return when (prefs.chaosBackground) {
-            KiebordPreferences.CHAOS_BG_WHITE -> chaosWhite.copy(fontPath = scheme.fontPath ?: scheme.themeSpec?.fontPath)
-            KiebordPreferences.CHAOS_BG_AMOLED -> chaosAmoled.copy(fontPath = scheme.fontPath ?: scheme.themeSpec?.fontPath)
+            KiebordPreferences.CHAOS_BG_WHITE -> chaosWhite
+            KiebordPreferences.CHAOS_BG_AMOLED -> chaosAmoled
             else -> scheme
         }
     }
